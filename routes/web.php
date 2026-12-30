@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Middleware\AdminMiddleware;
 
 
 // Web Routes - Public
@@ -19,3 +21,22 @@ Route::get('/pameran', [App\Http\Controllers\PublicController::class, 'exhibitio
 Route::get('/pameran/{slug}', [App\Http\Controllers\PublicController::class, 'exhibitionDetail'])->name('exhibitions.show');
 Route::get('/kontak', [App\Http\Controllers\PublicController::class, 'contact'])->name('contact');
 
+// Authentication Routes (No public registration)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store']);
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::get('/admin/dashboard', function () {
+        return view('admin.dashboard');
+    })->name('admin.dashboard');
+
+    // Admin-only routes (Editor gets 403 Forbidden)
+    Route::middleware(AdminMiddleware::class)->group(function () {
+        Route::get('/admin/users', function () {
+            return view('admin.users.index');
+        })->name('admin.users.index');
+    });
+});
