@@ -64,3 +64,5 @@ Baca `AGENTS.md`, `docs/PRD.md`, `docs/prompt-desain.md`, dan folder `design/` s
 7. Laporkan file yang berubah, hasil pengujian, dan pekerjaan yang belum selesai.
 
 **Kriteria selesai:** seluruh halaman publik tersedia, tampilan responsif, navigasi berfungsi, tidak ada error route atau asset yang diketahui, dan desain konsisten dengan identitas JUWUU.
+
+untuk tampilan webnya, loginnya dimana ya? aku belum melihat tombol atau arahan untuk pengguna dimintai login, sebelumnya tolong dong ubah bagian 

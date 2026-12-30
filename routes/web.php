@@ -3,7 +3,14 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Middleware\AdminMiddleware;
-
+use App\Http\Controllers\Admin\{
+    NewsController,
+    AnnouncementController,
+    StudyProgramController,
+    FacilityController,
+    ArtworkController,
+    ExhibitionController
+};
 
 // Web Routes - Public
 Route::get('/', [App\Http\Controllers\PublicController::class, 'home'])->name('home');
@@ -21,7 +28,7 @@ Route::get('/pameran', [App\Http\Controllers\PublicController::class, 'exhibitio
 Route::get('/pameran/{slug}', [App\Http\Controllers\PublicController::class, 'exhibitionDetail'])->name('exhibitions.show');
 Route::get('/kontak', [App\Http\Controllers\PublicController::class, 'contact'])->name('contact');
 
-// Authentication Routes (No public registration)
+// Authentication Routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store']);
@@ -38,5 +45,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/users', function () {
             return view('admin.users.index');
         })->name('admin.users.index');
+    });
+
+    // Content management routes for admin & editor
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::resource('news', NewsController::class);
+        Route::resource('announcements', AnnouncementController::class);
+        Route::resource('study-programs', StudyProgramController::class);
+        Route::resource('facilities', FacilityController::class);
+        Route::resource('artworks', ArtworkController::class);
+        Route::resource('exhibitions', ExhibitionController::class);
     });
 });

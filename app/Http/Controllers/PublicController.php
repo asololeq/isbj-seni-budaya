@@ -2,77 +2,70 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\{News, Announcement, StudyProgram, Facility, Artwork, Exhibition};
 use Illuminate\Http\Request;
 
 class PublicController extends Controller
 {
     public function home()
     {
-        return view('public.home');
-    }
-
-    public function profile()
-    {
-        return view('public.profile');
-    }
-
-    public function studyPrograms()
-    {
-        return view('public.study-programs.index');
-    }
-
-    public function studyProgramDetail($slug)
-    {
-        return view('public.study-programs.show');
-    }
-
-    public function facilities()
-    {
-        return view('public.facilities.index');
+        return view('public.home', [
+            'news' => News::where('status', 'published')->latest()->take(3)->get(),
+            'announcements' => Announcement::where('status', 'published')->latest()->take(3)->get(),
+        ]);
     }
 
     public function news()
     {
-        return view('public.news.index');
+        $news = News::where('status', 'published')->latest()->paginate(9);
+        return view('public.news.index', compact('news'));
     }
 
     public function newsDetail($slug)
     {
-        return view('public.news.show');
+        $news = News::where('slug', $slug)->where('status', 'published')->firstOrFail();
+        return view('public.news.show', compact('news'));
     }
 
-    public function announcements()
+    public function studyPrograms()
     {
-        return view('public.announcements.index');
+        $programs = StudyProgram::where('status', 'published')->get();
+        return view('public.study-programs.index', compact('programs'));
     }
 
-    public function announcementDetail($slug)
+    public function studyProgramDetail($slug)
     {
-        return view('public.announcements.show');
+        $program = StudyProgram::where('slug', $slug)->where('status', 'published')->firstOrFail();
+        return view('public.study-programs.show', compact('program'));
+    }
+
+    public function facilities()
+    {
+        $facilities = Facility::where('status', 'published')->get();
+        return view('public.facilities.index', compact('facilities'));
     }
 
     public function artworks()
     {
-        return view('public.artworks.index');
+        $artworks = Artwork::where('status', 'published')->latest()->paginate(12);
+        return view('public.artworks.index', compact('artworks'));
     }
 
     public function artworkDetail($slug)
     {
-        return view('public.artworks.show');
+        $artwork = Artwork::where('slug', $slug)->where('status', 'published')->firstOrFail();
+        return view('public.artworks.show', compact('artwork'));
     }
 
     public function exhibitions()
     {
-        return view('public.exhibitions.index');
+        $exhibitions = Exhibition::where('status', 'published')->latest()->paginate(9);
+        return view('public.exhibitions.index', compact('exhibitions'));
     }
 
     public function exhibitionDetail($slug)
     {
-        return view('public.exhibitions.show');
-    }
-
-    public function contact()
-    {
-        return view('public.contact');
+        $exhibition = Exhibition::where('slug', $slug)->where('status', 'published')->firstOrFail();
+        return view('public.exhibitions.show', compact('exhibition'));
     }
 }
