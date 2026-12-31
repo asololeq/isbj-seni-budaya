@@ -46,4 +46,24 @@ class PortalContentAndAdminCrudTest extends TestCase
     {
         $this->get(route('news.show', 'slug-palsu'))->assertStatus(404);
     }
+
+    public function test_all_main_public_pages_are_accessible(): void
+    {
+        $routes = [
+            '/',
+            '/profil',
+            '/program-studi',
+            '/fasilitas',
+            '/berita',
+            '/pengumuman',
+            '/karya',
+            '/pameran',
+            '/kontak',
+            '/login',
+        ];
+
+        foreach ($routes as $uri) {
+            $this->get($uri)->assertStatus(200);
+        }
+    }
 }

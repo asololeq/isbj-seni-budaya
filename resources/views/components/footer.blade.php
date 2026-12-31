@@ -33,6 +33,13 @@
                     <li><a href="{{ route('news.index') }}" class="hover:text-[#8AB9E8] transition-colors">Berita Terbaru</a></li>
                     <li><a href="{{ route('announcements.index') }}" class="hover:text-[#8AB9E8] transition-colors">Pengumuman Akademik</a></li>
                     <li><a href="{{ route('contact') }}" class="hover:text-[#8AB9E8] transition-colors">Hubungi Kami</a></li>
+                    <li>
+                        @auth
+                            <a href="{{ route('admin.dashboard') }}" class="text-[#F5E5D9] hover:text-[#8AB9E8] transition-colors">Dashboard Pengelola</a>
+                        @else
+                            <a href="{{ route('login') }}" class="hover:text-[#8AB9E8] transition-colors">Portal Pengelola (Login)</a>
+                        @endauth
+                    </li>
                 </ul>
             </div>
 

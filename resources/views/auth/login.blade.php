@@ -50,8 +50,13 @@
             </button>
         </form>
 
-        <div class="mt-8 text-center text-xs text-gray-500">
-            &copy; {{ date('Y') }} Institut Seni dan Budaya Juwuu. All rights reserved.
+        <div class="mt-8 pt-6 border-t border-gray-100 text-center space-y-3">
+            <a href="{{ route('home') }}" class="inline-block text-xs font-semibold text-[#142744] hover:text-[#30628C] transition-colors">
+                &larr; Kembali ke Beranda Publik
+            </a>
+            <p class="text-xs text-gray-500">
+                &copy; {{ date('Y') }} Institut Seni dan Budaya Juwuu. All rights reserved.
+            </p>
         </div>
     </div>
 </body>

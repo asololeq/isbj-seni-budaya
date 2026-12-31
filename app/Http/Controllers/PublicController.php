@@ -12,7 +12,16 @@ class PublicController extends Controller
         return view('public.home', [
             'news' => News::where('status', 'published')->latest()->take(3)->get(),
             'announcements' => Announcement::where('status', 'published')->latest()->take(3)->get(),
+            'featuredArtworks' => Artwork::where('status', 'published')->latest()->take(3)->get(),
+            'exhibitions' => Exhibition::where('status', 'published')->latest()->take(3)->get(),
+            'studyPrograms' => StudyProgram::where('status', 'published')->take(3)->get(),
+            'facilities' => Facility::where('status', 'published')->take(3)->get(),
         ]);
+    }
+
+    public function profile()
+    {
+        return view('public.profile');
     }
 
     public function news()
@@ -25,6 +34,18 @@ class PublicController extends Controller
     {
         $news = News::where('slug', $slug)->where('status', 'published')->firstOrFail();
         return view('public.news.show', compact('news'));
+    }
+
+    public function announcements()
+    {
+        $announcements = Announcement::where('status', 'published')->latest()->paginate(9);
+        return view('public.announcements.index', compact('announcements'));
+    }
+
+    public function announcementDetail($slug)
+    {
+        $announcement = Announcement::where('slug', $slug)->where('status', 'published')->firstOrFail();
+        return view('public.announcements.show', compact('announcement'));
     }
 
     public function studyPrograms()
@@ -67,5 +88,10 @@ class PublicController extends Controller
     {
         $exhibition = Exhibition::where('slug', $slug)->where('status', 'published')->firstOrFail();
         return view('public.exhibitions.show', compact('exhibition'));
+    }
+
+    public function contact()
+    {
+        return view('public.contact');
     }
 }

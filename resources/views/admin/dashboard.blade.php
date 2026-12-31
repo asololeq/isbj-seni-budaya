@@ -14,6 +14,9 @@
                 <span class="text-xs bg-[#8AB9E8]/20 px-2.5 py-1 rounded text-[#DCEEFF] uppercase font-semibold">{{ auth()->user()->role }}</span>
             </div>
             <div class="flex items-center space-x-4">
+                <a href="{{ route('home') }}" class="text-xs border border-[#DCEEFF]/40 hover:bg-white/10 text-[#DCEEFF] px-3 py-2 rounded transition">
+                    Lihat Portal Publik
+                </a>
                 <span class="text-sm">Halo, {{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
