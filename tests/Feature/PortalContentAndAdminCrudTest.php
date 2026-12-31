@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\{Artwork, News, User};
+use App\Models\{Announcement, Artwork, Exhibition, Facility, News, StudyProgram, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -192,5 +192,70 @@ class PortalContentAndAdminCrudTest extends TestCase
             ->assertRedirect(route('admin.users.index'));
 
         $this->assertDatabaseHas('users', ['id' => $admin->id]);
+    }
+
+    public function test_published_database_content_renders_on_public_pages_and_filters_work(): void
+    {
+        $news = News::factory()->create([
+            'title' => 'Simposium Estetika Nusantara Baru',
+            'status' => 'published',
+        ]);
+        $draftNews = News::factory()->create([
+            'title' => 'Berita Draf Tersembunyi',
+            'status' => 'draft',
+        ]);
+        $announcement = Announcement::factory()->create([
+            'title' => 'Edaran Akademik Semester Baru',
+            'status' => 'published',
+        ]);
+        $program = StudyProgram::factory()->create([
+            'name' => 'Seni Interaksi Futuristik',
+            'status' => 'published',
+        ]);
+        $facility = Facility::factory()->create([
+            'name' => 'Studio Akustik Eksperimental',
+            'status' => 'published',
+        ]);
+        $artwork = Artwork::factory()->create([
+            'title' => 'Monolit Cahaya Timur',
+            'artist_name' => 'Perupa Uji',
+            'category' => 'Instalasi',
+            'medium' => 'Baja & Serat Optik',
+            'is_featured' => true,
+            'status' => 'published',
+        ]);
+        $exhibition = Exhibition::factory()->create([
+            'title' => 'Pameran Arsip Masa Depan',
+            'start_date' => now()->addDays(5)->toDateString(),
+            'end_date' => now()->addDays(15)->toDateString(),
+            'status' => 'published',
+        ]);
+
+        // Home displays real database records and hides drafts
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('Monolit Cahaya Timur')
+            ->assertSee('Simposium Estetika Nusantara Baru')
+            ->assertSee('Edaran Akademik Semester Baru')
+            ->assertSee('Seni Interaksi Futuristik')
+            ->assertSee('Studio Akustik Eksperimental')
+            ->assertSee('Pameran Arsip Masa Depan')
+            ->assertDontSee('Berita Draf Tersembunyi');
+
+        // Public search, filter, and detail pages
+        $this->get('/berita?search=Simposium')->assertStatus(200)->assertSee('Simposium Estetika Nusantara Baru');
+        $this->get(route('news.show', $news->slug))->assertStatus(200)->assertSee('Simposium Estetika Nusantara Baru');
+
+        $this->get('/pengumuman?search=Edaran')->assertStatus(200)->assertSee('Edaran Akademik Semester Baru');
+        $this->get(route('announcements.show', $announcement->slug))->assertStatus(200)->assertSee('Edaran Akademik Semester Baru');
+
+        $this->get('/karya?category=Instalasi')->assertStatus(200)->assertSee('Monolit Cahaya Timur');
+        $this->get(route('artworks.show', $artwork->slug))->assertStatus(200)->assertSee('Perupa Uji');
+
+        $this->get('/pameran?waktu=upcoming')->assertStatus(200)->assertSee('Pameran Arsip Masa Depan');
+        $this->get(route('exhibitions.show', $exhibition->slug))->assertStatus(200)->assertSee('Pameran Arsip Masa Depan');
+
+        $this->get(route('study-programs.show', $program->slug))->assertStatus(200)->assertSee('Seni Interaksi Futuristik');
+        $this->get('/fasilitas')->assertStatus(200)->assertSee('Studio Akustik Eksperimental');
     }
 }
