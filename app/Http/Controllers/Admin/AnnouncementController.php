@@ -3,19 +3,23 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Announcement;
 use App\Http\Requests\AnnouncementRequest;
+use App\Models\Announcement;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class AnnouncementController extends Controller
 {
     public function index(Request $request)
     {
         $this->authorize('viewAny', Announcement::class);
-        $announcements = Announcement::when($request->search, fn($q) => $q->where('title', 'like', "%{$request->search}%"))
+
+        $announcements = Announcement::with('user')
+            ->when($request->search, fn ($q) => $q->whereLike('title', "%{$request->search}%"))
+            ->when($request->status, fn ($q) => $q->where('status', $request->status))
             ->latest()
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
+
         return view('admin.announcements.index', compact('announcements'));
     }
 
@@ -29,12 +33,20 @@ class AnnouncementController extends Controller
     {
         $this->authorize('create', Announcement::class);
         $data = $request->validated();
+        $disk = config('filesystems.uploads_disk', 'public');
+
         if ($request->hasFile('file_attachment')) {
-            $data['file_attachment'] = $request->file('file_attachment')->store('announcements', 'public');
+            $data['file_attachment'] = $request->file('file_attachment')->store('announcements', $disk);
         }
+
+        if ($data['status'] === 'published' && empty($data['published_at'])) {
+            $data['published_at'] = now();
+        }
+
         $data['user_id'] = auth()->id();
         Announcement::create($data);
-        return redirect()->route('admin.announcements.index')->with('success', 'Pengumuman dibuat.');
+
+        return redirect()->route('admin.announcements.index')->with('success', 'Pengumuman berhasil dibuat.');
     }
 
     public function edit(Announcement $announcement)
@@ -47,19 +59,28 @@ class AnnouncementController extends Controller
     {
         $this->authorize('update', $announcement);
         $data = $request->validated();
+        $disk = config('filesystems.uploads_disk', 'public');
+
         if ($request->hasFile('file_attachment')) {
-            if ($announcement->file_attachment) Storage::disk('public')->delete($announcement->file_attachment);
-            $data['file_attachment'] = $request->file('file_attachment')->store('announcements', 'public');
+            Announcement::deleteStoredFile($announcement->file_attachment);
+            $data['file_attachment'] = $request->file('file_attachment')->store('announcements', $disk);
         }
+
+        if ($data['status'] === 'published' && empty($data['published_at']) && !$announcement->published_at) {
+            $data['published_at'] = now();
+        }
+
         $announcement->update($data);
-        return redirect()->route('admin.announcements.index')->with('success', 'Pengumuman diperbarui.');
+
+        return redirect()->route('admin.announcements.index')->with('success', 'Pengumuman berhasil diperbarui.');
     }
 
     public function destroy(Announcement $announcement)
     {
         $this->authorize('delete', $announcement);
-        if ($announcement->file_attachment) Storage::disk('public')->delete($announcement->file_attachment);
+        Announcement::deleteStoredFile($announcement->file_attachment);
         $announcement->delete();
+
         return redirect()->route('admin.announcements.index')->with('success', 'Pengumuman dihapus.');
     }
 }

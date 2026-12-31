@@ -1,54 +1,122 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Admin - Portal ISBJ</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-[#F8FAFC] text-[#142744] font-sans antialiased min-h-screen">
-    <nav class="bg-[#142744] text-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-4">
-                <span class="font-bold text-lg tracking-wider">JUWUU. ADMIN</span>
-                <span class="text-xs bg-[#8AB9E8]/20 px-2.5 py-1 rounded text-[#DCEEFF] uppercase font-semibold">{{ auth()->user()->role }}</span>
+@extends('layouts.admin', [
+    'title' => 'Dashboard Pengelola',
+    'eyebrow' => 'Ringkasan Portal',
+    'heading' => 'Dashboard Utama',
+    'subheading' => 'Selamat datang, ' . auth()->user()->name . '. Kelola publikasi, karya seni, dan informasi resmi JUWUU.'
+])
+
+@section('content')
+<!-- Statistik Ringkas -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <a href="{{ route('admin.news.index') }}" class="bg-white border border-[#C5C6CE] hover:border-[#142744] p-5 rounded-sm transition-colors group">
+        <span class="text-[11px] font-mono uppercase tracking-widest text-[#30628C] block">Berita Kampus</span>
+        <p class="text-3xl font-bold text-[#142744] mt-2 font-mono">{{ $stats['news'] ?? 0 }}</p>
+        <p class="text-xs text-[#44474D] mt-1">{{ $stats['news_published'] ?? 0 }} terbit &bull; Kelola &rarr;</p>
+    </a>
+
+    <a href="{{ route('admin.announcements.index') }}" class="bg-white border border-[#C5C6CE] hover:border-[#142744] p-5 rounded-sm transition-colors group">
+        <span class="text-[11px] font-mono uppercase tracking-widest text-[#30628C] block">Pengumuman</span>
+        <p class="text-3xl font-bold text-[#142744] mt-2 font-mono">{{ $stats['announcements'] ?? 0 }}</p>
+        <p class="text-xs text-[#44474D] mt-1">{{ $stats['announcements_published'] ?? 0 }} terbit &bull; Kelola &rarr;</p>
+    </a>
+
+    <a href="{{ route('admin.artworks.index') }}" class="bg-white border border-[#C5C6CE] hover:border-[#142744] p-5 rounded-sm transition-colors group">
+        <span class="text-[11px] font-mono uppercase tracking-widest text-[#30628C] block">Galeri Karya</span>
+        <p class="text-3xl font-bold text-[#142744] mt-2 font-mono">{{ $stats['artworks'] ?? 0 }}</p>
+        <p class="text-xs text-[#44474D] mt-1">{{ $stats['artworks_published'] ?? 0 }} terbit &bull; Kelola &rarr;</p>
+    </a>
+
+    <a href="{{ route('admin.exhibitions.index') }}" class="bg-white border border-[#C5C6CE] hover:border-[#142744] p-5 rounded-sm transition-colors group">
+        <span class="text-[11px] font-mono uppercase tracking-widest text-[#30628C] block">Agenda Pameran</span>
+        <p class="text-3xl font-bold text-[#142744] mt-2 font-mono">{{ $stats['exhibitions'] ?? 0 }}</p>
+        <p class="text-xs text-[#44474D] mt-1">{{ $stats['exhibitions_published'] ?? 0 }} terbit &bull; Kelola &rarr;</p>
+    </a>
+</div>
+
+@if(auth()->user()->isAdmin())
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <a href="{{ route('admin.study-programs.index') }}" class="bg-[#DCEEFF]/50 border border-[#C5C6CE] hover:border-[#142744] p-5 rounded-sm transition-colors">
+            <span class="text-[11px] font-mono uppercase tracking-widest text-[#142744] block">Program Studi</span>
+            <p class="text-2xl font-bold text-[#142744] mt-1 font-mono">{{ $stats['study_programs'] ?? 0 }}</p>
+            <p class="text-xs text-[#44474D] mt-1">Kelola kurikulum & prodi &rarr;</p>
+        </a>
+
+        <a href="{{ route('admin.facilities.index') }}" class="bg-[#DCEEFF]/50 border border-[#C5C6CE] hover:border-[#142744] p-5 rounded-sm transition-colors">
+            <span class="text-[11px] font-mono uppercase tracking-widest text-[#142744] block">Fasilitas Kampus</span>
+            <p class="text-2xl font-bold text-[#142744] mt-1 font-mono">{{ $stats['facilities'] ?? 0 }}</p>
+            <p class="text-xs text-[#44474D] mt-1">Kelola studio & fasilitas &rarr;</p>
+        </a>
+
+        <a href="{{ route('admin.users.index') }}" class="bg-[#F5E5D9]/60 border border-[#C5C6CE] hover:border-[#142744] p-5 rounded-sm transition-colors">
+            <span class="text-[11px] font-mono uppercase tracking-widest text-[#142744] block">Manajemen Pengguna</span>
+            <p class="text-2xl font-bold text-[#142744] mt-1 font-mono">{{ $stats['users'] ?? 0 }}</p>
+            <p class="text-xs text-[#44474D] mt-1">Kelola akun Admin & Editor &rarr;</p>
+        </a>
+    </div>
+@endif
+
+<!-- Aksi Cepat & Aktivitas Terbaru -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Berita Terbaru -->
+    <div class="bg-white border border-[#C5C6CE] rounded-sm p-6">
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-[#C5C6CE]">
+            <div>
+                <h2 class="text-base font-bold text-[#142744]">Berita Terbaru</h2>
+                <p class="text-xs text-[#44474D]">Publikasi warta kampus terkini</p>
             </div>
-            <div class="flex items-center space-x-4">
-                <a href="{{ route('home') }}" class="text-xs border border-[#DCEEFF]/40 hover:bg-white/10 text-[#DCEEFF] px-3 py-2 rounded transition">
-                    Lihat Portal Publik
-                </a>
-                <span class="text-sm">Halo, {{ auth()->user()->name }}</span>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="text-xs bg-red-600/80 hover:bg-red-600 text-white px-3 py-2 rounded transition">Keluar</button>
-                </form>
-            </div>
+            <a href="{{ route('admin.news.create') }}" class="px-3 py-1.5 bg-[#142744] text-white text-xs font-medium rounded-sm hover:bg-[#30628C] transition-colors">
+                + Berita Baru
+            </a>
         </div>
-    </nav>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-            <h1 class="text-2xl font-bold mb-4">Dashboard Utama</h1>
-            <p class="text-gray-600 mb-6">Selamat datang di panel pengelolaan konten resmi Institut Seni dan Budaya Juwuu.</p>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="p-6 bg-[#DCEEFF]/30 rounded-lg border border-[#DCEEFF]">
-                    <h3 class="font-semibold text-[#142744] mb-2">Berita & Pengumuman</h3>
-                    <p class="text-sm text-gray-600 mb-4">Kelola publikasi berita dan pengumuman kampus.</p>
-                </div>
-                <div class="p-6 bg-[#DCEEFF]/30 rounded-lg border border-[#DCEEFF]">
-                    <h3 class="font-semibold text-[#142744] mb-2">Galeri Karya & Pameran</h3>
-                    <p class="text-sm text-gray-600 mb-4">Kelola pameran seni dan galeri karya mahasiswa.</p>
-                </div>
-                @if(auth()->user()->isAdmin())
-                    <div class="p-6 bg-[#142744]/5 rounded-lg border border-[#142744]/20">
-                        <h3 class="font-semibold text-[#142744] mb-2">Manajemen Pengguna</h3>
-                        <p class="text-sm text-gray-600 mb-4">Kelola akun admin dan editor sistem.</p>
-                        <a href="{{ route('admin.users.index') }}" class="text-xs bg-[#142744] text-white px-3 py-2 rounded inline-block">Buka Pengguna</a>
+        <div class="divide-y divide-[#ECEEF0]">
+            @forelse($latestNews ?? [] as $item)
+                <div class="py-3 flex items-center justify-between gap-4">
+                    <div class="min-w-0">
+                        <p class="text-sm font-semibold text-[#142744] truncate">{{ $item->title }}</p>
+                        <p class="text-xs text-[#44474D] font-mono">
+                            {{ $item->created_at->format('d M Y') }} &bull;
+                            <span class="{{ $item->status === 'published' ? 'text-[#30628C]' : 'text-amber-700' }} uppercase">{{ $item->status }}</span>
+                        </p>
                     </div>
-                @endif
-            </div>
+                    <a href="{{ route('admin.news.edit', $item) }}" class="text-xs font-semibold text-[#142744] hover:text-[#30628C] shrink-0">Edit</a>
+                </div>
+            @empty
+                <p class="text-xs text-[#44474D] py-4">Belum ada data berita.</p>
+            @endforelse
         </div>
-    </main>
-</body>
-</html>
+    </div>
+
+    <!-- Karya Terbaru -->
+    <div class="bg-white border border-[#C5C6CE] rounded-sm p-6">
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-[#C5C6CE]">
+            <div>
+                <h2 class="text-base font-bold text-[#142744]">Galeri Karya Terbaru</h2>
+                <p class="text-xs text-[#44474D]">Koleksi karya seni yang baru diunggah</p>
+            </div>
+            <a href="{{ route('admin.artworks.create') }}" class="px-3 py-1.5 bg-[#142744] text-white text-xs font-medium rounded-sm hover:bg-[#30628C] transition-colors">
+                + Upload Karya
+            </a>
+        </div>
+
+        <div class="divide-y divide-[#ECEEF0]">
+            @forelse($latestArtworks ?? [] as $art)
+                <div class="py-3 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3 min-w-0">
+                        @if($art->image_url)
+                            <img src="{{ $art->image_url }}" alt="{{ $art->title }}" class="w-10 h-10 object-cover rounded-sm border border-[#C5C6CE] shrink-0">
+                        @endif
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-[#142744] truncate">{{ $art->title }}</p>
+                            <p class="text-xs text-[#44474D] truncate">{{ $art->artist_name }} &bull; {{ $art->category }}</p>
+                        </div>
+                    </div>
+                    <a href="{{ route('admin.artworks.edit', $art) }}" class="text-xs font-semibold text-[#142744] hover:text-[#30628C] shrink-0">Edit</a>
+                </div>
+            @empty
+                <p class="text-xs text-[#44474D] py-4">Belum ada data karya.</p>
+            @endforelse
+        </div>
+    </div>
+</div>
+@endsection

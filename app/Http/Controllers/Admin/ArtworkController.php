@@ -3,20 +3,34 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Artwork;
 use App\Http\Requests\ArtworkRequest;
+use App\Models\Artwork;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class ArtworkController extends Controller
 {
     public function index(Request $request)
     {
         $this->authorize('viewAny', Artwork::class);
-        $artworks = Artwork::when($request->search, fn($q) => $q->where('title', 'like', "%{$request->search}%"))
-            ->when($request->category, fn($q) => $q->where('category', $request->category))
-            ->paginate(10);
-        return view('admin.artworks.index', compact('artworks'));
+
+        $categories = Artwork::query()->select('category')->distinct()->orderBy('category')->pluck('category');
+
+        $artworks = Artwork::with('user')
+            ->when($request->search, function ($q) use ($request) {
+                $term = "%{$request->search}%";
+                $q->where(function ($sub) use ($term) {
+                    $sub->whereLike('title', $term)
+                        ->orWhereLike('artist_name', $term);
+                });
+            })
+            ->when($request->category, fn ($q) => $q->where('category', $request->category))
+            ->when($request->medium, fn ($q) => $q->whereLike('medium', "%{$request->medium}%"))
+            ->when($request->status, fn ($q) => $q->where('status', $request->status))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.artworks.index', compact('artworks', 'categories'));
     }
 
     public function create()
@@ -29,12 +43,17 @@ class ArtworkController extends Controller
     {
         $this->authorize('create', Artwork::class);
         $data = $request->validated();
+        $disk = config('filesystems.uploads_disk', 'public');
+
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('artworks', 'public');
+            $data['image'] = $request->file('image')->store('artworks', $disk);
         }
+
+        $data['is_featured'] = $request->boolean('is_featured');
         $data['user_id'] = auth()->id();
         Artwork::create($data);
-        return redirect()->route('admin.artworks.index')->with('success', 'Karya dibuat.');
+
+        return redirect()->route('admin.artworks.index')->with('success', 'Karya berhasil ditambahkan.');
     }
 
     public function edit(Artwork $artwork)
@@ -47,19 +66,25 @@ class ArtworkController extends Controller
     {
         $this->authorize('update', $artwork);
         $data = $request->validated();
+        $disk = config('filesystems.uploads_disk', 'public');
+
         if ($request->hasFile('image')) {
-            if ($artwork->image) Storage::disk('public')->delete($artwork->image);
-            $data['image'] = $request->file('image')->store('artworks', 'public');
+            Artwork::deleteStoredFile($artwork->image);
+            $data['image'] = $request->file('image')->store('artworks', $disk);
         }
+
+        $data['is_featured'] = $request->boolean('is_featured');
         $artwork->update($data);
-        return redirect()->route('admin.artworks.index')->with('success', 'Karya diperbarui.');
+
+        return redirect()->route('admin.artworks.index')->with('success', 'Karya berhasil diperbarui.');
     }
 
     public function destroy(Artwork $artwork)
     {
         $this->authorize('delete', $artwork);
-        if ($artwork->image) Storage::disk('public')->delete($artwork->image);
+        Artwork::deleteStoredFile($artwork->image);
         $artwork->delete();
+
         return redirect()->route('admin.artworks.index')->with('success', 'Karya dihapus.');
     }
 }

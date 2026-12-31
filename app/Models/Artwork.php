@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasContentMediaAndSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 class Artwork extends Model
 {
-    use HasFactory;
+    use HasFactory, HasContentMediaAndSlug;
 
     protected $table = 'artworks';
 
@@ -37,16 +37,5 @@ class Artwork extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
-    }
-
-    protected static function boot()
-    {
-        parent::boot();
-
-        static::creating(function ($artwork) {
-            if (empty($artwork->slug)) {
-                $artwork->slug = Str::slug($artwork->title);
-            }
-        });
     }
 }

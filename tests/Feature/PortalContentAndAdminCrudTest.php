@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Models\{User, News};
+use App\Models\{Artwork, News, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PortalContentAndAdminCrudTest extends TestCase
@@ -65,5 +67,130 @@ class PortalContentAndAdminCrudTest extends TestCase
         foreach ($routes as $uri) {
             $this->get($uri)->assertStatus(200);
         }
+    }
+
+    public function test_admin_can_open_dashboard_and_all_crud_views(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+
+        $adminPages = [
+            '/admin/dashboard',
+            '/admin/news',
+            '/admin/news/create',
+            '/admin/announcements',
+            '/admin/announcements/create',
+            '/admin/study-programs',
+            '/admin/study-programs/create',
+            '/admin/facilities',
+            '/admin/facilities/create',
+            '/admin/artworks',
+            '/admin/artworks/create',
+            '/admin/exhibitions',
+            '/admin/exhibitions/create',
+            '/admin/users',
+            '/admin/users/create',
+        ];
+
+        foreach ($adminPages as $uri) {
+            $this->get($uri)->assertStatus(200);
+        }
+    }
+
+    public function test_editor_permissions_follow_prd(): void
+    {
+        $editor = User::factory()->create(['role' => 'editor']);
+        $this->actingAs($editor);
+
+        // Allowed for Editor per PRD
+        $this->get('/admin/dashboard')->assertStatus(200);
+        $this->get('/admin/news')->assertStatus(200);
+        $this->get('/admin/announcements')->assertStatus(200);
+        $this->get('/admin/artworks')->assertStatus(200);
+        $this->get('/admin/exhibitions')->assertStatus(200);
+
+        // Restricted to Admin only per PRD
+        $this->get('/admin/study-programs')->assertStatus(403);
+        $this->get('/admin/facilities')->assertStatus(403);
+        $this->get('/admin/users')->assertStatus(403);
+    }
+
+    public function test_admin_can_upload_artwork_and_duplicate_titles_generate_unique_slugs(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+
+        $tinyPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        $file1 = UploadedFile::fake()->createWithContent('karya-1.png', $tinyPng);
+        $file2 = UploadedFile::fake()->createWithContent('karya-2.png', $tinyPng);
+
+        $this->post(route('admin.artworks.store'), [
+            'title' => 'Instalasi Cahaya',
+            'artist_name' => 'Seniman Satu',
+            'category' => 'Instalasi',
+            'medium' => 'LED & Akrilik',
+            'year' => 2026,
+            'description' => 'Karya instalasi ruang.',
+            'image' => $file1,
+            'is_featured' => '1',
+            'status' => 'published',
+        ])->assertRedirect(route('admin.artworks.index'));
+
+        $this->post(route('admin.artworks.store'), [
+            'title' => 'Instalasi Cahaya',
+            'artist_name' => 'Seniman Dua',
+            'category' => 'Instalasi',
+            'image' => $file2,
+            'is_featured' => '0',
+            'status' => 'published',
+        ])->assertRedirect(route('admin.artworks.index'));
+
+        $first = Artwork::where('artist_name', 'Seniman Satu')->firstOrFail();
+        $second = Artwork::where('artist_name', 'Seniman Dua')->firstOrFail();
+
+        $this->assertSame('instalasi-cahaya', $first->slug);
+        $this->assertSame('instalasi-cahaya-2', $second->slug);
+        $this->assertTrue($first->is_featured);
+        $this->assertFalse($second->is_featured);
+        Storage::disk('public')->assertExists($first->image);
+
+        // Editing without uploading a new image keeps existing image and can uncheck is_featured
+        $this->put(route('admin.artworks.update', $first), [
+            'title' => 'Instalasi Cahaya Revisi',
+            'artist_name' => 'Seniman Satu',
+            'category' => 'Instalasi',
+            'is_featured' => '0',
+            'status' => 'published',
+        ])->assertRedirect(route('admin.artworks.index'));
+
+        $first->refresh();
+        $this->assertFalse($first->is_featured);
+        $this->assertNotEmpty($first->image);
+    }
+
+    public function test_admin_can_manage_users_and_cannot_delete_own_account(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+
+        $this->post(route('admin.users.store'), [
+            'name' => 'Editor Baru',
+            'email' => 'editor.baru@juwuu.ac.id',
+            'role' => 'editor',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect(route('admin.users.index'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'editor.baru@juwuu.ac.id',
+            'role' => 'editor',
+        ]);
+
+        // Self-delete must be prevented
+        $this->delete(route('admin.users.destroy', $admin))
+            ->assertRedirect(route('admin.users.index'));
+
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
     }
 }

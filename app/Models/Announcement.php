@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasContentMediaAndSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 class Announcement extends Model
 {
-    use HasFactory;
+    use HasFactory, HasContentMediaAndSlug;
 
     protected $table = 'announcements';
 
@@ -32,16 +32,5 @@ class Announcement extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
-    }
-
-    protected static function boot()
-    {
-        parent::boot();
-
-        static::creating(function ($announcement) {
-            if (empty($announcement->slug)) {
-                $announcement->slug = Str::slug($announcement->title);
-            }
-        });
     }
 }

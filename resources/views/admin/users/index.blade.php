@@ -1,60 +1,87 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manajemen Pengguna - Portal ISBJ</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-[#F8FAFC] text-[#142744] font-sans antialiased min-h-screen">
-    <nav class="bg-[#142744] text-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-4">
-                <span class="font-bold text-lg tracking-wider">JUWUU. ADMIN</span>
-                <a href="{{ route('admin.dashboard') }}" class="text-xs text-[#DCEEFF] hover:underline">&larr; Kembali ke Dashboard</a>
-            </div>
-            <div class="flex items-center space-x-4">
-                <span class="text-sm">Admin: {{ auth()->user()->name }}</span>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="text-xs bg-red-600/80 hover:bg-red-600 text-white px-3 py-2 rounded transition">Keluar</button>
-                </form>
-            </div>
-        </div>
-    </nav>
+@extends('layouts.admin', [
+    'title' => 'Manajemen Pengguna',
+    'eyebrow' => 'Administrasi Sistem',
+    'heading' => 'Manajemen Pengguna & Role',
+    'subheading' => 'Kelola akun Administrator dan Editor portal JUWUU. (Khusus Admin).'
+])
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-            <h1 class="text-2xl font-bold mb-4">Manajemen Pengguna</h1>
-            <p class="text-gray-600 mb-6">Daftar seluruh pengguna sistem (Hanya dapat diakses oleh Administrator).</p>
+@section('actions')
+    <a href="{{ route('admin.users.create') }}" class="px-4 py-2.5 bg-[#142744] text-white text-xs font-semibold uppercase tracking-wider rounded-sm hover:bg-[#30628C] transition-colors">
+        + Tambah Pengguna
+    </a>
+@endsection
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase">
-                            <th class="py-3 px-4">Nama</th>
-                            <th class="py-3 px-4">Email</th>
-                            <th class="py-3 px-4">Role</th>
-                            <th class="py-3 px-4">Terdaftar</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100 text-sm">
-                        @foreach(\App\Models\User::all() as $user)
-                            <tr>
-                                <td class="py-3 px-4 font-medium">{{ $user->name }}</td>
-                                <td class="py-3 px-4 text-gray-600">{{ $user->email }}</td>
-                                <td class="py-3 px-4">
-                                    <span class="px-2.5 py-1 text-xs rounded font-semibold {{ $user->isAdmin() ? 'bg-indigo-100 text-indigo-800' : 'bg-gray-100 text-gray-800' }}">
-                                        {{ $user->role }}
-                                    </span>
-                                </td>
-                                <td class="py-3 px-4 text-gray-500">{{ $user->created_at->format('d M Y') }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+@section('content')
+<div class="bg-white border border-[#C5C6CE] rounded-sm">
+    <form method="GET" action="{{ route('admin.users.index') }}" class="p-4 border-b border-[#C5C6CE] flex flex-col sm:flex-row gap-3">
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama atau email pengguna..."
+            class="flex-1 px-3 py-2 text-sm border border-[#C5C6CE] rounded-sm focus:border-[#142744] focus:outline-none">
+        <select name="role" class="px-3 py-2 text-sm border border-[#C5C6CE] rounded-sm bg-white focus:border-[#142744] focus:outline-none">
+            <option value="">Semua Role</option>
+            <option value="admin" @selected(request('role') === 'admin')>Admin</option>
+            <option value="editor" @selected(request('role') === 'editor')>Editor</option>
+        </select>
+        <div class="flex gap-2">
+            <button type="submit" class="px-4 py-2 bg-[#142744] text-white text-xs font-semibold uppercase tracking-wider rounded-sm hover:bg-[#30628C] transition-colors">Filter</button>
+            @if(request()->hasAny(['search', 'role']))
+                <a href="{{ route('admin.users.index') }}" class="px-3 py-2 border border-[#C5C6CE] text-xs font-medium rounded-sm hover:bg-[#F2F4F6]">Reset</a>
+            @endif
         </div>
-    </main>
-</body>
-</html>
+    </form>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="border-b border-[#C5C6CE] bg-[#F8FAFC] text-[11px] font-mono uppercase tracking-wider text-[#44474D]">
+                    <th class="py-3 px-4">Nama</th>
+                    <th class="py-3 px-4">Email</th>
+                    <th class="py-3 px-4">Role</th>
+                    <th class="py-3 px-4">Terdaftar</th>
+                    <th class="py-3 px-4 text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-[#ECEEF0] text-sm">
+                @forelse($users as $user)
+                    <tr class="hover:bg-[#F8FAFC]">
+                        <td class="py-3.5 px-4 font-semibold text-[#142744]">
+                            {{ $user->name }}
+                            @if($user->id === auth()->id())
+                                <span class="ml-1.5 text-[10px] font-mono uppercase px-1.5 py-0.5 bg-[#F5E5D9] text-[#221A13] rounded-sm">Anda</span>
+                            @endif
+                        </td>
+                        <td class="py-3.5 px-4 text-xs font-mono text-[#44474D]">{{ $user->email }}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 text-[11px] font-mono uppercase rounded-sm font-semibold {{ $user->isAdmin() ? 'bg-[#142744] text-white' : 'bg-[#DCEEFF] text-[#142744]' }}">
+                                {{ $user->role }}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs font-mono text-[#44474D]">{{ $user->created_at->format('d M Y') }}</td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-3">
+                                <a href="{{ route('admin.users.edit', $user) }}" class="text-xs font-semibold text-[#142744] hover:text-[#30628C]">Edit</a>
+                                @if($user->id !== auth()->id())
+                                    <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Hapus akun pengguna ini secara permanen?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-xs font-semibold text-[#BA1A1A] hover:underline">Hapus</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="py-10 px-4 text-center text-sm text-[#44474D]">Belum ada pengguna.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    @if($users->hasPages())
+        <div class="p-4 border-t border-[#C5C6CE]">
+            {{ $users->links() }}
+        </div>
+    @endif
+</div>
+@endsection

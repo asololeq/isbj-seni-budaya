@@ -4,12 +4,14 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Controllers\Admin\{
+    DashboardController,
     NewsController,
     AnnouncementController,
     StudyProgramController,
     FacilityController,
     ArtworkController,
-    ExhibitionController
+    ExhibitionController,
+    UserController
 };
 
 // Web Routes - Public
@@ -36,24 +38,21 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
-    Route::get('/admin/dashboard', function () {
-        return view('admin.dashboard');
-    })->name('admin.dashboard');
 
-    // Admin-only routes (Editor gets 403 Forbidden)
-    Route::middleware(AdminMiddleware::class)->group(function () {
-        Route::get('/admin/users', function () {
-            return view('admin.users.index');
-        })->name('admin.users.index');
-    });
-
-    // Content management routes for admin & editor
     Route::prefix('admin')->name('admin.')->group(function () {
-        Route::resource('news', NewsController::class);
-        Route::resource('announcements', AnnouncementController::class);
-        Route::resource('study-programs', StudyProgramController::class);
-        Route::resource('facilities', FacilityController::class);
-        Route::resource('artworks', ArtworkController::class);
-        Route::resource('exhibitions', ExhibitionController::class);
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Admin-only routes (Editor gets 403 Forbidden)
+        Route::middleware(AdminMiddleware::class)->group(function () {
+            Route::resource('users', UserController::class)->except(['show']);
+        });
+
+        // Content management routes (authorized per Policy)
+        Route::resource('news', NewsController::class)->except(['show']);
+        Route::resource('announcements', AnnouncementController::class)->except(['show']);
+        Route::resource('study-programs', StudyProgramController::class)->except(['show']);
+        Route::resource('facilities', FacilityController::class)->except(['show']);
+        Route::resource('artworks', ArtworkController::class)->except(['show']);
+        Route::resource('exhibitions', ExhibitionController::class)->except(['show']);
     });
 });

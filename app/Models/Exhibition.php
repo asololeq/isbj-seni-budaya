@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasContentMediaAndSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 class Exhibition extends Model
 {
-    use HasFactory;
+    use HasFactory, HasContentMediaAndSlug;
 
     protected $table = 'exhibitions';
 
@@ -37,14 +37,27 @@ class Exhibition extends Model
         return $this->belongsTo(User::class);
     }
 
-    protected static function boot()
+    public function getTemporalStatusAttribute(): string
     {
-        parent::boot();
+        $today = now()->startOfDay();
 
-        static::creating(function ($exhibition) {
-            if (empty($exhibition->slug)) {
-                $exhibition->slug = Str::slug($exhibition->title);
-            }
-        });
+        if ($this->start_date && $this->start_date->gt($today)) {
+            return 'upcoming';
+        }
+
+        if ($this->end_date && $this->end_date->lt($today)) {
+            return 'completed';
+        }
+
+        return 'ongoing';
+    }
+
+    public function getTemporalStatusLabelAttribute(): string
+    {
+        return match ($this->temporal_status) {
+            'upcoming' => 'Mendatang',
+            'completed' => 'Selesai',
+            default => 'Berlangsung',
+        };
     }
 }

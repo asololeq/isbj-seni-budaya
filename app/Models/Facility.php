@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasContentMediaAndSlug;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 class Facility extends Model
 {
-    use HasFactory;
+    use HasFactory, HasContentMediaAndSlug;
 
     protected $table = 'facilities';
 
@@ -21,14 +21,8 @@ class Facility extends Model
         'status',
     ];
 
-    protected static function boot()
+    protected function slugSourceField(): string
     {
-        parent::boot();
-
-        static::creating(function ($facility) {
-            if (empty($facility->slug)) {
-                $facility->slug = Str::slug($facility->name);
-            }
-        });
+        return 'name';
     }
 }

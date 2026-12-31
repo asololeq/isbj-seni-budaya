@@ -3,18 +3,29 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Exhibition;
 use App\Http\Requests\ExhibitionRequest;
+use App\Models\Exhibition;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class ExhibitionController extends Controller
 {
     public function index(Request $request)
     {
         $this->authorize('viewAny', Exhibition::class);
-        $exhibitions = Exhibition::when($request->search, fn($q) => $q->where('title', 'like', "%{$request->search}%"))
-            ->paginate(10);
+
+        $exhibitions = Exhibition::with('user')
+            ->when($request->search, function ($q) use ($request) {
+                $term = "%{$request->search}%";
+                $q->where(function ($sub) use ($term) {
+                    $sub->whereLike('title', $term)
+                        ->orWhereLike('location', $term);
+                });
+            })
+            ->when($request->status, fn ($q) => $q->where('status', $request->status))
+            ->orderByDesc('start_date')
+            ->paginate(10)
+            ->withQueryString();
+
         return view('admin.exhibitions.index', compact('exhibitions'));
     }
 
@@ -28,12 +39,16 @@ class ExhibitionController extends Controller
     {
         $this->authorize('create', Exhibition::class);
         $data = $request->validated();
+        $disk = config('filesystems.uploads_disk', 'public');
+
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('exhibitions', 'public');
+            $data['image'] = $request->file('image')->store('exhibitions', $disk);
         }
+
         $data['user_id'] = auth()->id();
         Exhibition::create($data);
-        return redirect()->route('admin.exhibitions.index')->with('success', 'Pameran dibuat.');
+
+        return redirect()->route('admin.exhibitions.index')->with('success', 'Agenda pameran berhasil dibuat.');
     }
 
     public function edit(Exhibition $exhibition)
@@ -46,19 +61,24 @@ class ExhibitionController extends Controller
     {
         $this->authorize('update', $exhibition);
         $data = $request->validated();
+        $disk = config('filesystems.uploads_disk', 'public');
+
         if ($request->hasFile('image')) {
-            if ($exhibition->image) Storage::disk('public')->delete($exhibition->image);
-            $data['image'] = $request->file('image')->store('exhibitions', 'public');
+            Exhibition::deleteStoredFile($exhibition->image);
+            $data['image'] = $request->file('image')->store('exhibitions', $disk);
         }
+
         $exhibition->update($data);
-        return redirect()->route('admin.exhibitions.index')->with('success', 'Pameran diperbarui.');
+
+        return redirect()->route('admin.exhibitions.index')->with('success', 'Agenda pameran berhasil diperbarui.');
     }
 
     public function destroy(Exhibition $exhibition)
     {
         $this->authorize('delete', $exhibition);
-        if ($exhibition->image) Storage::disk('public')->delete($exhibition->image);
+        Exhibition::deleteStoredFile($exhibition->image);
         $exhibition->delete();
-        return redirect()->route('admin.exhibitions.index')->with('success', 'Pameran dihapus.');
+
+        return redirect()->route('admin.exhibitions.index')->with('success', 'Agenda pameran dihapus.');
     }
 }
