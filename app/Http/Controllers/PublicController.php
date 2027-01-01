@@ -91,11 +91,11 @@ class PublicController extends Controller
         $news = News::with('user')
             ->where('status', 'published')
             ->when($request->search, function ($q) use ($request) {
-                $term = "%{$request->search}%";
+                $term = '%' . mb_strtolower($request->search) . '%';
                 $q->where(function ($sub) use ($term) {
-                    $sub->whereILike('title', $term)
-                        ->orWhereLike('excerpt', $term)
-                        ->orWhereLike('content', $term);
+                    $sub->whereRaw('LOWER(title) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(excerpt) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(content) LIKE ?', [$term]);
                 });
             })
             ->orderByDesc('published_at')
@@ -128,10 +128,10 @@ class PublicController extends Controller
         $announcements = Announcement::with('user')
             ->where('status', 'published')
             ->when($request->search, function ($q) use ($request) {
-                $term = "%{$request->search}%";
+                $term = '%' . mb_strtolower($request->search) . '%';
                 $q->where(function ($sub) use ($term) {
-                    $sub->whereILike('title', $term)
-                        ->orWhereLike('content', $term);
+                    $sub->whereRaw('LOWER(title) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(content) LIKE ?', [$term]);
                 });
             })
             ->orderByDesc('published_at')
@@ -179,11 +179,11 @@ class PublicController extends Controller
         $artworks = Artwork::with('user')
             ->where('status', 'published')
             ->when($request->search, function ($q) use ($request) {
-                $term = "%{$request->search}%";
+                $term = '%' . mb_strtolower($request->search) . '%';
                 $q->where(function ($sub) use ($term) {
-                    $sub->whereILike('title', $term)
-                        ->orWhereLike('artist_name', $term)
-                        ->orWhereLike('description', $term);
+                    $sub->whereRaw('LOWER(title) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(artist_name) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(description) LIKE ?', [$term]);
                 });
             })
             ->when($request->category, fn ($q) => $q->where('category', $request->category))
@@ -233,11 +233,11 @@ class PublicController extends Controller
         $exhibitions = Exhibition::with('user')
             ->where('status', 'published')
             ->when($request->search, function ($q) use ($request) {
-                $term = "%{$request->search}%";
+                $term = '%' . mb_strtolower($request->search) . '%';
                 $q->where(function ($sub) use ($term) {
-                    $sub->whereILike('title', $term)
-                        ->orWhereLike('location', $term)
-                        ->orWhereLike('description', $term);
+                    $sub->whereRaw('LOWER(title) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(location) LIKE ?', [$term])
+                        ->orWhereRaw('LOWER(description) LIKE ?', [$term]);
                 });
             })
             ->when($activeFilter === 'upcoming', fn ($q) => $q->where('start_date', '>', $today))
