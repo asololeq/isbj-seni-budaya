@@ -57,10 +57,7 @@ trait HasContentMediaAndSlug
             return $path;
         }
 
-        $disk = config('filesystems.uploads_disk', 'public');
-        if ($disk === 'public') {
-            return '/storage/' . ltrim($path, '/');
-        }
+        $disk = config('filesystems.uploads_disk', config('filesystems.default', 'public'));
 
         return Storage::disk($disk)->url($path);
     }
@@ -81,6 +78,6 @@ trait HasContentMediaAndSlug
             return;
         }
 
-        Storage::disk(config('filesystems.uploads_disk', 'public'))->delete($path);
+        Storage::disk(config('filesystems.uploads_disk', config('filesystems.default', 'public')))->delete($path);
     }
 }
