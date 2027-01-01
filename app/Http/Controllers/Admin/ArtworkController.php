@@ -19,12 +19,12 @@ class ArtworkController extends Controller
             ->when($request->search, function ($q) use ($request) {
                 $term = "%{$request->search}%";
                 $q->where(function ($sub) use ($term) {
-                    $sub->whereLike('title', $term)
+                    $sub->whereILike('title', $term)
                         ->orWhereLike('artist_name', $term);
                 });
             })
             ->when($request->category, fn ($q) => $q->where('category', $request->category))
-            ->when($request->medium, fn ($q) => $q->whereLike('medium', "%{$request->medium}%"))
+            ->when($request->medium, fn ($q) => $q->whereILike('medium', "%{$request->medium}%"))
             ->when($request->status, fn ($q) => $q->where('status', $request->status))
             ->latest()
             ->paginate(10)

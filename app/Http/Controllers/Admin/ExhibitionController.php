@@ -17,7 +17,7 @@ class ExhibitionController extends Controller
             ->when($request->search, function ($q) use ($request) {
                 $term = "%{$request->search}%";
                 $q->where(function ($sub) use ($term) {
-                    $sub->whereLike('title', $term)
+                    $sub->whereILike('title', $term)
                         ->orWhereLike('location', $term);
                 });
             })

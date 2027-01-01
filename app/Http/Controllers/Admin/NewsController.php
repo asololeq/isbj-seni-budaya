@@ -14,7 +14,7 @@ class NewsController extends Controller
         $this->authorize('viewAny', News::class);
 
         $news = News::with('user')
-            ->when($request->search, fn ($q) => $q->whereLike('title', "%{$request->search}%"))
+            ->when($request->search, fn ($q) => $q->whereILike('title', "%{$request->search}%"))
             ->when($request->status, fn ($q) => $q->where('status', $request->status))
             ->latest()
             ->paginate(10)

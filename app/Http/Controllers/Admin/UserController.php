@@ -16,7 +16,7 @@ class UserController extends Controller
             ->when($request->search, function ($q) use ($request) {
                 $term = "%{$request->search}%";
                 $q->where(function ($sub) use ($term) {
-                    $sub->whereLike('name', $term)
+                    $sub->whereILike('name', $term)
                         ->orWhereLike('email', $term);
                 });
             })

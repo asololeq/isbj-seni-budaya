@@ -14,7 +14,7 @@ class FacilityController extends Controller
         $this->authorize('viewAny', Facility::class);
 
         $facilities = Facility::query()
-            ->when($request->search, fn ($q) => $q->whereLike('name', "%{$request->search}%"))
+            ->when($request->search, fn ($q) => $q->whereILike('name', "%{$request->search}%"))
             ->when($request->status, fn ($q) => $q->where('status', $request->status))
             ->latest()
             ->paginate(10)
