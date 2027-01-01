@@ -3,18 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Portal ISBJ</title>
+    <title>Masuk Pengelola — JUWUU.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#F8FAFC] text-[#142744] font-sans antialiased flex items-center justify-center min-h-screen">
-    <div class="w-full max-w-md p-8 bg-white shadow-xl rounded-2xl border border-[#DCEEFF]/60">
-        <div class="text-center mb-8">
-            <h1 class="text-2xl font-bold tracking-tight text-[#142744]">JUWUU.</h1>
-            <p class="text-sm text-gray-600 mt-1">Institut Seni dan Budaya Juwuu — Admin & Editor Portal</p>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col justify-center px-page-margin-mobile py-gutter-xl">
+    <div class="w-full max-w-md mx-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-sm p-gutter-lg sm:p-gutter-xl">
+        <div class="border-b border-light-outline-variant pb-gutter-lg mb-gutter-lg">
+            <div class="flex items-baseline justify-between">
+                <a href="{{ route('home') }}" class="font-display text-headline-md text-light-primary">JUWUU</a>
+                <span class="font-mono text-label-sm uppercase text-light-secondary">PORTAL PENGELOLA</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-gutter-xs">
+                Autentikasi Administrator &amp; Editor Institut Seni dan Budaya Juwuu.
+            </p>
         </div>
 
         @if ($errors->any())
-            <div class="mb-4 p-4 text-sm text-red-700 bg-red-50 rounded-lg border border-red-200">
+            <div role="alert" class="mb-gutter-lg p-gutter-md text-label-md text-light-error bg-red-50 rounded-sm border border-light-error/40">
                 <ul class="list-disc list-inside space-y-1">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -23,40 +31,36 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('login') }}" class="space-y-6">
+        <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-gutter-md">
             @csrf
 
-            <div>
-                <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-2">Email</label>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
-                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#142744] focus:border-transparent text-sm">
+            <div class="flex flex-col gap-gutter-xs">
+                <label for="email" class="font-label text-label-md text-light-on-surface uppercase">Alamat Email</label>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="email"
+                    class="w-full px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-sm font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
             </div>
 
-            <div>
-                <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-2">Password</label>
-                <input id="password" type="password" name="password" required
-                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#142744] focus:border-transparent text-sm">
+            <div class="flex flex-col gap-gutter-xs">
+                <label for="password" class="font-label text-label-md text-light-on-surface uppercase">Password</label>
+                <input id="password" type="password" name="password" required autocomplete="current-password"
+                    class="w-full px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-sm font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
             </div>
 
-            <div class="flex items-center justify-between text-sm">
-                <label class="flex items-center">
-                    <input type="checkbox" name="remember" class="rounded border-gray-300 text-[#142744] focus:ring-[#142744]">
-                    <span class="ml-2 text-gray-600">Ingat saya</span>
-                </label>
-            </div>
+            <label class="inline-flex items-center gap-gutter-sm cursor-pointer pt-gutter-xs">
+                <input type="checkbox" name="remember" class="rounded-sm border-light-outline-variant text-light-primary focus:ring-light-primary">
+                <span class="font-label text-label-md text-light-on-surface-variant">Ingat sesi perangkat ini</span>
+            </label>
 
-            <button type="submit" class="w-full py-3 px-4 bg-[#142744] hover:bg-[#142744]/90 text-white font-medium rounded-lg transition duration-200 text-sm shadow-md">
+            <button type="submit" class="mt-gutter-xs w-full py-gutter-md px-gutter-lg bg-light-primary hover:bg-light-secondary text-light-on-primary font-label text-label-lg rounded-sm transition-colors duration-150">
                 Masuk ke Portal
             </button>
         </form>
 
-        <div class="mt-8 pt-6 border-t border-gray-100 text-center space-y-3">
-            <a href="{{ route('home') }}" class="inline-block text-xs font-semibold text-[#142744] hover:text-[#30628C] transition-colors">
-                &larr; Kembali ke Beranda Publik
+        <div class="mt-gutter-xl pt-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+            <a href="{{ route('home') }}" class="font-label text-label-md text-light-primary hover:text-light-secondary">
+                &larr; Beranda Publik
             </a>
-            <p class="text-xs text-gray-500">
-                &copy; {{ date('Y') }} Institut Seni dan Budaya Juwuu. All rights reserved.
-            </p>
+            <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">&copy; {{ date('Y') }} ISBJ</span>
         </div>
     </div>
 </body>

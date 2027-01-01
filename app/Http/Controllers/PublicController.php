@@ -20,7 +20,7 @@ class PublicController extends Controller
             'featuredArtworks' => $featuredArtworks,
             'exhibitions' => Exhibition::where('status', 'published')
                 ->orderByDesc('start_date')
-                ->take(3)
+                ->take(4)
                 ->get(),
             'news' => News::with('user')
                 ->where('status', 'published')
@@ -35,11 +35,11 @@ class PublicController extends Controller
                 ->get(),
             'studyPrograms' => StudyProgram::where('status', 'published')
                 ->orderBy('name')
-                ->take(3)
+                ->take(4)
                 ->get(),
             'facilities' => Facility::where('status', 'published')
                 ->orderBy('name')
-                ->take(3)
+                ->take(4)
                 ->get(),
         ]);
     }

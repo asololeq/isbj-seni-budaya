@@ -6,12 +6,136 @@
 @source '../**/*.js';
 
 @theme {
+    /* Colors — Sistem Desain JUWUU (ISBJ) */
+    --color-deep-navy: #142744;
+    --color-off-white: #F8FAFC;
+    --color-pale-blue: #DCEEFF;
+    --color-soft-peach: #F5E5D9;
+    --color-muted-blue: #8AB9E8;
+
+    --color-light-primary: #142744;
+    --color-light-on-primary: #FFFFFF;
+    --color-light-primary-container: #DCEEFF;
+    --color-light-on-primary-container: #142744;
+    --color-light-secondary: #30628C;
+    --color-light-on-secondary: #FFFFFF;
+    --color-light-secondary-container: #8AB9E8;
+    --color-light-on-secondary-container: #001D33;
+    --color-light-tertiary: #4F453C;
+    --color-light-on-tertiary: #FFFFFF;
+    --color-light-tertiary-container: #F5E5D9;
+    --color-light-on-tertiary-container: #221A13;
+    --color-light-background: #F8FAFC;
+    --color-light-on-background: #142744;
+    --color-light-surface: #F8FAFC;
+    --color-light-on-surface: #142744;
+    --color-light-surface-container-lowest: #FFFFFF;
+    --color-light-surface-container-low: #F2F4F6;
+    --color-light-surface-container: #ECEEF0;
+    --color-light-surface-container-high: #E6E8EA;
+    --color-light-on-surface-variant: #44474D;
+    --color-light-outline: #75777E;
+    --color-light-outline-variant: #C5C6CE;
+    --color-light-error: #BA1A1A;
+    --color-light-on-error: #FFFFFF;
+
+    /* Font Families */
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-headline: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-title: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-label: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Typography Scale */
+    --text-display-lg: 64px;
+    --text-display-lg--line-height: 68px;
+    --text-display-lg--letter-spacing: -1.5px;
+    --text-display-lg--font-weight: 600;
+
+    --text-display-lg-mobile: 32px;
+    --text-display-lg-mobile--line-height: 36px;
+    --text-display-lg-mobile--letter-spacing: -0.75px;
+    --text-display-lg-mobile--font-weight: 600;
+
+    --text-display-md: 48px;
+    --text-display-md--line-height: 54px;
+    --text-display-md--letter-spacing: -1px;
+    --text-display-md--font-weight: 600;
+
+    --text-display-md-mobile: 28px;
+    --text-display-md-mobile--line-height: 34px;
+    --text-display-md-mobile--letter-spacing: -0.5px;
+    --text-display-md-mobile--font-weight: 600;
+
+    --text-headline-lg: 36px;
+    --text-headline-lg--line-height: 42px;
+    --text-headline-lg--letter-spacing: -0.6px;
+    --text-headline-lg--font-weight: 600;
+
+    --text-headline-lg-mobile: 24px;
+    --text-headline-lg-mobile--line-height: 30px;
+    --text-headline-lg-mobile--letter-spacing: -0.3px;
+    --text-headline-lg-mobile--font-weight: 600;
+
+    --text-headline-md: 24px;
+    --text-headline-md--line-height: 30px;
+    --text-headline-md--letter-spacing: -0.3px;
+    --text-headline-md--font-weight: 600;
+
+    --text-title-lg: 20px;
+    --text-title-lg--line-height: 28px;
+    --text-title-lg--letter-spacing: -0.2px;
+    --text-title-lg--font-weight: 500;
+
+    --text-title-md: 16px;
+    --text-title-md--line-height: 22px;
+    --text-title-md--letter-spacing: 0px;
+    --text-title-md--font-weight: 600;
+
+    --text-body-lg: 18px;
+    --text-body-lg--line-height: 28px;
+    --text-body-lg--letter-spacing: 0px;
+    --text-body-lg--font-weight: 400;
+
+    --text-body-md: 15px;
+    --text-body-md--line-height: 24px;
+    --text-body-md--letter-spacing: 0px;
+    --text-body-md--font-weight: 400;
+
+    --text-label-lg: 14px;
+    --text-label-lg--line-height: 20px;
+    --text-label-lg--letter-spacing: 0.1px;
+    --text-label-lg--font-weight: 500;
+
+    --text-label-md: 12px;
+    --text-label-md--line-height: 16px;
+    --text-label-md--letter-spacing: 0.3px;
+    --text-label-md--font-weight: 500;
+
+    --text-label-sm: 12px;
+    --text-label-sm--line-height: 16px;
+    --text-label-sm--letter-spacing: 0.6px;
+    --text-label-sm--font-weight: 500;
+
+    /* Architectural 8px Rhythm Spacing */
+    --spacing-gutter-xs: 4px;
+    --spacing-gutter-sm: 8px;
+    --spacing-gutter-md: 16px;
+    --spacing-gutter-lg: 24px;
+    --spacing-gutter-xl: 32px;
+    --spacing-section: 64px;
+    --spacing-section-lg: 96px;
+    --spacing-page-margin: 48px;
+    --spacing-page-margin-mobile: 20px;
+
+    /* Architectural Radius */
+    --radius-sm: 2px;
 }
 
+[hidden],
 [x-cloak] {
     display: none !important;
 }

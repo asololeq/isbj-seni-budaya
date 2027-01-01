@@ -1,126 +1,155 @@
 @extends('layouts.app', ['title' => 'Galeri Karya — Institut Seni dan Budaya Juwuu'])
 
 @section('content')
-<section class="py-16 bg-[#142744] text-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <span class="text-xs uppercase tracking-[0.3em] text-[#8AB9E8] font-mono mb-3 block">Koleksi Kuratorial</span>
-        <h1 class="text-4xl sm:text-6xl font-black tracking-tight mb-6">Galeri Karya</h1>
-        <p class="text-slate-300 max-w-3xl text-sm sm:text-base leading-relaxed">
-            Arsip karya seni rupa, instalasi, media baru, desain, dan kriya ciptaan civitas akademika Institut Seni dan Budaya Juwuu.
-        </p>
-    </div>
-</section>
+<!-- Editorial Page Header + Search & Category Filter -->
+<section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin pt-section pb-gutter-xl border-b border-light-outline-variant">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-end">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+            <span class="font-mono text-label-sm uppercase text-light-secondary">ARSIP KURATORIAL ISBJ</span>
+            <h1 class="font-display text-display-md-mobile lg:text-display-md text-light-on-surface text-balance">Galeri Karya</h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+                Dokumentasi karya pilihan mahasiswa dan dosen lintas studio dalam medium seni rupa, instalasi, tekstil kontemporer, keramik, desain, dan seni media baru.
+            </p>
+        </div>
 
-<section class="py-20 bg-white" x-data="{ expandedArtwork: null }">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <!-- Filter Kategori Chip + Form Media & Pencarian -->
-        <div class="space-y-6 pb-8 border-b border-slate-200">
-            @if($categories->isNotEmpty())
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="text-xs font-mono uppercase tracking-widest text-slate-500 mr-2">Kategori:</span>
-                    <a href="{{ route('artworks.index', array_filter(['medium' => request('medium'), 'search' => request('search')])) }}"
-                        class="px-4 py-1.5 text-xs font-medium rounded-full border transition-colors {{ !request('category') ? 'bg-[#142744] text-white border-[#142744]' : 'bg-white text-[#142744] border-[#C5C6CE] hover:bg-[#DCEEFF]' }}">
-                        Semua
-                    </a>
-                    @foreach($categories as $cat)
-                        <a href="{{ route('artworks.index', array_filter(['category' => $cat, 'medium' => request('medium'), 'search' => request('search')])) }}"
-                            class="px-4 py-1.5 text-xs font-medium rounded-full border transition-colors {{ request('category') === $cat ? 'bg-[#142744] text-white border-[#142744]' : 'bg-white text-[#142744] border-[#C5C6CE] hover:bg-[#DCEEFF]' }}">
-                            {{ $cat }}
-                        </a>
-                    @endforeach
-                </div>
-            @endif
-
-            <form method="GET" action="{{ route('artworks.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <!-- Pencarian & Filter Media -->
+        <div class="lg:col-span-5">
+            <form method="GET" action="{{ route('artworks.index') }}" class="flex flex-col gap-gutter-sm">
                 @if(request('category'))
                     <input type="hidden" name="category" value="{{ request('category') }}">
                 @endif
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul karya atau nama kreator..."
-                    class="sm:col-span-6 px-4 py-2.5 text-sm bg-white border border-[#C5C6CE] rounded-sm focus:border-[#142744] focus:outline-none">
-                <select name="medium" class="sm:col-span-4 px-3 py-2.5 text-sm bg-white border border-[#C5C6CE] rounded-sm focus:border-[#142744] focus:outline-none">
-                    <option value="">Semua Media / Material</option>
-                    @foreach($mediums as $med)
-                        <option value="{{ $med }}" @selected(request('medium') === $med)>{{ $med }}</option>
-                    @endforeach
-                </select>
-                <div class="sm:col-span-2 flex gap-2">
-                    <button type="submit" class="flex-1 px-4 py-2.5 bg-[#142744] text-white text-xs font-bold uppercase tracking-wider rounded-sm hover:bg-[#30628C] transition-colors">
-                        Filter
+                <label for="artwork-search" class="font-label text-label-md text-light-on-surface">Cari Karya, Kreator, atau Media</label>
+                <div class="flex flex-col sm:flex-row gap-gutter-sm">
+                    <div class="relative flex-1 flex items-center">
+                        <svg class="w-4 h-4 absolute left-3 text-light-on-surface-variant pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input id="artwork-search" type="search" name="search" value="{{ request('search') }}" placeholder="Judul karya atau kreator..."
+                            class="w-full pl-9 pr-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-sm font-body text-body-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none">
+                    </div>
+                    <button type="submit" class="px-gutter-md py-gutter-sm bg-light-primary text-light-on-primary rounded-sm font-label text-label-md hover:bg-light-secondary transition-colors">
+                        Cari
                     </button>
-                    @if(request()->hasAny(['category', 'medium', 'search']))
-                        <a href="{{ route('artworks.index') }}" class="px-3 py-2.5 border border-[#C5C6CE] text-xs font-semibold rounded-sm hover:bg-[#F2F4F6] flex items-center">
-                            Reset
-                        </a>
-                    @endif
                 </div>
+
+                @if($mediums->isNotEmpty())
+                    <div class="flex items-center gap-gutter-sm">
+                        <select name="medium" onchange="this.form.submit()" aria-label="Filter media karya"
+                            class="flex-1 px-gutter-md py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-sm font-label text-label-md focus:border-light-primary focus:outline-none">
+                            <option value="">Semua Media / Material</option>
+                            @foreach($mediums as $med)
+                                <option value="{{ $med }}" @selected(request('medium') === $med)>{{ $med }}</option>
+                            @endforeach
+                        </select>
+                        @if(request()->hasAny(['category', 'medium', 'search']))
+                            <a href="{{ route('artworks.index') }}" class="px-gutter-md py-gutter-xs border border-light-outline-variant rounded-sm font-label text-label-md text-light-primary hover:bg-light-primary-container">
+                                Reset
+                            </a>
+                        @endif
+                    </div>
+                @endif
             </form>
         </div>
+    </div>
 
-        <!-- Daftar Karya Grid -->
-        @if($artworks->isNotEmpty())
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-                @foreach($artworks as $art)
-                    <article class="border border-slate-200 bg-[#F8FAFC] overflow-hidden group flex flex-col justify-between">
-                        <div>
-                            <a href="{{ route('artworks.show', $art->slug) }}" class="block aspect-[4/3] bg-slate-200 relative overflow-hidden border-b border-slate-200">
-                                @if($art->image_url)
-                                    <img src="{{ $art->image_url }}" alt="{{ $art->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                @endif
-                                <div class="absolute top-3 left-3 bg-[#142744] text-white text-[10px] font-mono px-2.5 py-1 uppercase tracking-widest">
-                                    {{ $art->category }}
-                                </div>
-                            </a>
-                            <div class="p-6 space-y-2.5">
-                                <div class="flex items-center justify-between text-xs text-slate-500 font-mono">
-                                    <span>{{ $art->year ?? '-' }}</span>
-                                    <span class="text-[#142744] font-bold">{{ $art->artist_name }}</span>
-                                </div>
-                                <h2 class="text-2xl font-bold text-[#142744] group-hover:text-[#30628C] transition-colors">
-                                    <a href="{{ route('artworks.show', $art->slug) }}">{{ $art->title }}</a>
-                                </h2>
-                                @if($art->medium)
-                                    <p class="text-xs text-slate-500 font-mono">Media: {{ $art->medium }}</p>
-                                @endif
+    <!-- Filter Kategori Chips -->
+    @if($categories->isNotEmpty())
+        <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xl" role="group" aria-label="Filter kategori karya">
+            <a href="{{ route('artworks.index', array_filter(['medium' => request('medium'), 'search' => request('search')])) }}"
+                class="inline-flex items-center px-gutter-md py-gutter-sm border rounded-full font-label text-label-md transition-colors duration-150 {{ !request('category') ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant hover:bg-light-primary-container hover:border-light-primary' }}">
+                Semua
+            </a>
+            @foreach($categories as $cat)
+                <a href="{{ route('artworks.index', array_filter(['category' => $cat, 'medium' => request('medium'), 'search' => request('search')])) }}"
+                    class="inline-flex items-center px-gutter-md py-gutter-sm border rounded-full font-label text-label-md transition-colors duration-150 {{ request('category') === $cat ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant hover:bg-light-primary-container hover:border-light-primary' }}">
+                    {{ $cat }}
+                </a>
+            @endforeach
+        </div>
+    @endif
+</section>
+
+<!-- Editorial Asymmetric Gallery Grid -->
+<section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-section" x-data="{ expandedArtwork: null }">
+    @if($artworks->isNotEmpty())
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
+            @foreach($artworks as $art)
+                @php
+                    $pattern = $loop->index % 4;
+                    $spanClass = match ($pattern) {
+                        0 => 'md:col-span-5',
+                        1 => 'md:col-span-7',
+                        2 => 'md:col-span-8',
+                        default => 'md:col-span-4',
+                    };
+                    $aspectClass = match ($pattern) {
+                        0 => 'aspect-[3/4]',
+                        1 => 'aspect-[4/3]',
+                        2 => 'aspect-[16/9]',
+                        default => 'aspect-square',
+                    };
+                @endphp
+
+                <article class="{{ $spanClass }} bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded-sm overflow-hidden flex flex-col transition-colors">
+                    <a href="{{ route('artworks.show', $art->slug) }}" class="block overflow-hidden border-b border-light-outline-variant bg-light-surface-container-low group">
+                        @if($art->image_url)
+                            <img src="{{ $art->image_url }}" alt="{{ $art->title }} oleh {{ $art->artist_name }}"
+                                class="w-full {{ $aspectClass }} object-cover group-hover:scale-[1.02] transition-transform duration-300">
+                        @else
+                            <div class="w-full {{ $aspectClass }} flex items-center justify-center font-mono text-label-sm text-light-on-surface-variant">
+                                VISUAL KARYA
                             </div>
-                        </div>
+                        @endif
+                    </a>
 
-                        <div class="px-6 pb-6 pt-4 flex items-center justify-between border-t border-slate-200">
-                            <a href="{{ route('artworks.show', $art->slug) }}" class="text-xs font-bold uppercase tracking-widest text-[#142744] hover:text-[#30628C] transition-colors">
-                                Halaman Detail &rarr;
+                    <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                        <div class="flex items-baseline justify-between gap-gutter-md">
+                            <span class="font-mono text-label-sm uppercase text-light-secondary">{{ $art->category }}</span>
+                            <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">{{ $art->year ?? '' }}</span>
+                        </div>
+                        <h2 class="font-headline text-headline-md text-light-on-surface">
+                            <a href="{{ route('artworks.show', $art->slug) }}" class="hover:text-light-secondary transition-colors">{{ $art->title }}</a>
+                        </h2>
+                        <p class="font-body text-body-md text-light-on-surface-variant">
+                            {{ $art->artist_name }}{{ $art->medium ? ' · ' . $art->medium : '' }}
+                        </p>
+
+                        <div class="pt-gutter-sm mt-gutter-xs border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+                            <a href="{{ route('artworks.show', $art->slug) }}" class="font-label text-label-md text-light-primary hover:text-light-secondary border-b border-light-primary pb-0.5">
+                                Detail Karya &rarr;
                             </a>
-                            <button type="button" @click="expandedArtwork = expandedArtwork === {{ $art->id }} ? null : {{ $art->id }}" class="text-xs font-mono text-slate-500 hover:text-[#142744]">
+                            <button type="button" @click="expandedArtwork = (expandedArtwork === {{ $art->id }} ? null : {{ $art->id }})"
+                                :aria-expanded="expandedArtwork === {{ $art->id }}"
+                                class="font-mono text-label-sm uppercase text-light-on-surface-variant hover:text-light-primary">
                                 <span x-text="expandedArtwork === {{ $art->id }} ? 'Tutup' : 'Perluas View'">Perluas View</span>
                             </button>
                         </div>
+                    </div>
 
-                        <!-- Expandable View Box (Only one expanded at a time) -->
-                        <div x-show="expandedArtwork === {{ $art->id }}" x-cloak x-transition class="bg-[#142744] text-white p-6 space-y-3 border-t border-white/10">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] font-mono uppercase tracking-widest text-[#8AB9E8]">Catatan Kuratorial</span>
-                                <button type="button" @click="expandedArtwork = null" class="text-[11px] font-mono text-slate-300 hover:text-white">Tutup &times;</button>
-                            </div>
-                            <p class="text-xs text-slate-200 leading-relaxed">
-                                {{ $art->description ?: 'Karya seni oleh ' . $art->artist_name . ' dalam kategori ' . $art->category . '.' }}
-                            </p>
-                            <a href="{{ route('artworks.show', $art->slug) }}" class="inline-block text-xs font-bold text-[#F5E5D9] hover:underline pt-1">
-                                Buka Halaman Lengkap Karya &rarr;
-                            </a>
-                        </div>
-                    </article>
-                @endforeach
+                    <!-- Inline Curatorial Accordion (Single Active) -->
+                    <div x-show="expandedArtwork === {{ $art->id }}" x-cloak x-transition class="bg-light-primary-container text-light-on-primary-container p-gutter-lg border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+                        <span class="font-mono text-label-sm uppercase text-light-secondary">CATATAN KURATORIAL</span>
+                        <p class="font-body text-body-md text-light-on-primary-container">
+                            {{ $art->description ?: 'Karya seni oleh ' . $art->artist_name . ' dalam kategori ' . $art->category . '.' }}
+                        </p>
+                        <a href="{{ route('artworks.show', $art->slug) }}" class="font-label text-label-md text-light-primary font-semibold hover:underline w-fit">
+                            Buka Halaman Karya Lengkap &rarr;
+                        </a>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        @if($artworks->hasPages())
+            <div class="pt-gutter-xl mt-gutter-xl border-t border-light-outline-variant">
+                {{ $artworks->links() }}
             </div>
-
-            @if($artworks->hasPages())
-                <div class="pt-6">
-                    {{ $artworks->links() }}
-                </div>
-            @endif
-        @else
-            <x-empty-state
-                title="Karya Tidak Ditemukan"
-                message="{{ request()->hasAny(['category', 'medium', 'search']) ? 'Tidak ada karya yang sesuai dengan filter atau pencarian yang dipilih.' : 'Belum ada karya seni yang dipublikasikan pada galeri.' }}"
-            />
         @endif
-    </div>
+    @else
+        <x-empty-state
+            title="Karya Tidak Ditemukan"
+            message="{{ request()->hasAny(['category', 'medium', 'search']) ? 'Tidak ada karya yang sesuai dengan filter atau pencarian Anda.' : 'Belum ada karya seni yang dipublikasikan pada galeri.' }}"
+        />
+    @endif
 </section>
 @endsection

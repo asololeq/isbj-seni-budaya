@@ -1,65 +1,52 @@
 @extends('layouts.app', ['title' => $announcement->title . ' — Pengumuman JUWUU.'])
 
 @section('content')
-<section class="py-16 bg-[#142744] text-white">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-        <a href="{{ route('announcements.index') }}" class="text-xs uppercase tracking-widest text-[#8AB9E8] font-mono hover:underline inline-block">&larr; Kembali ke Daftar Pengumuman</a>
-        <div class="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-300">
-            <span class="bg-[#F5E5D9] text-[#142744] px-2.5 py-1 font-bold uppercase">Pengumuman Resmi</span>
-            <span>&bull;</span>
-            <span>{{ ($announcement->published_at ?? $announcement->created_at)->format('d F Y') }}</span>
-            @if($announcement->user)
-                <span>&bull;</span>
-                <span>{{ $announcement->user->name }}</span>
-            @endif
+<section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin pt-section pb-gutter-xl border-b border-light-outline-variant">
+    <div class="max-w-3xl flex flex-col gap-gutter-md">
+        <a href="{{ route('announcements.index') }}" class="font-label text-label-md text-light-primary hover:text-light-secondary w-fit">
+            &larr; Kembali ke Pengumuman
+        </a>
+        <div class="flex flex-wrap items-center gap-gutter-md">
+            <span class="px-gutter-sm py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container rounded-sm font-mono text-label-sm uppercase">
+                EDARAN RESMI
+            </span>
+            <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+                {{ ($announcement->published_at ?? $announcement->created_at)->format('d F Y') }}
+            </span>
         </div>
-        <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+        <h1 class="font-display text-display-md-mobile lg:text-display-md text-light-on-surface text-balance">
             {{ $announcement->title }}
         </h1>
     </div>
 </section>
 
-<section class="py-20 bg-white">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div class="text-slate-700 leading-relaxed text-sm sm:text-base space-y-4">
+<section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-section">
+    <div class="max-w-3xl flex flex-col gap-gutter-xl">
+        <div class="font-body text-body-md text-light-on-surface space-y-4">
             {!! nl2br(e($announcement->content)) !!}
         </div>
 
         @if($announcement->attachment_url)
-            <div class="bg-[#DCEEFF]/50 border border-[#C5C6CE] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="bg-light-primary-container text-light-on-primary-container border border-light-outline-variant rounded-sm p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
                 <div>
-                    <span class="text-[11px] font-mono uppercase tracking-widest text-[#30628C] block">Lampiran Resmi</span>
-                    <p class="text-sm font-bold text-[#142744]">Dokumen pendukung pengumuman tersedia untuk diunduh.</p>
+                    <span class="font-mono text-label-sm uppercase text-light-secondary block mb-gutter-xs">DOKUMEN LAMPIRAN</span>
+                    <p class="font-title text-title-md text-light-on-primary-container">Unduh dokumen resmi pendukung pengumuman ini.</p>
                 </div>
                 <a href="{{ $announcement->attachment_url }}" target="_blank" rel="noopener"
-                    class="shrink-0 inline-flex items-center justify-center px-5 py-2.5 bg-[#142744] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#30628C] transition-colors">
-                    Buka / Unduh Lampiran &nearr;
+                    class="shrink-0 inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-light-primary text-light-on-primary rounded-sm font-label text-label-md hover:bg-light-secondary transition-colors">
+                    Buka Lampiran &nearr;
                 </a>
             </div>
         @endif
 
-        <div class="pt-8 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
-            <a href="{{ route('announcements.index') }}" class="text-xs font-bold uppercase tracking-widest text-[#142744] hover:text-[#30628C] transition-colors">
-                &larr; Pengumuman Lainnya
+        <div class="pt-gutter-lg border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <a href="{{ route('announcements.index') }}" class="font-label text-label-lg text-light-primary border-b border-light-primary pb-0.5 hover:text-light-secondary">
+                &larr; Daftar Pengumuman
             </a>
-            <a href="{{ route('contact') }}" class="px-5 py-2.5 border border-[#142744] text-[#142744] text-xs font-bold uppercase tracking-widest hover:bg-[#142744] hover:text-white transition-colors">
+            <a href="{{ route('contact') }}" class="px-gutter-lg py-gutter-sm bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded-sm font-label text-label-md hover:bg-light-primary-container hover:border-light-primary transition-colors">
                 Hubungi Sekretariat
             </a>
         </div>
-
-        @if($recentAnnouncements->isNotEmpty())
-            <div class="pt-10 border-t border-slate-200 space-y-4">
-                <h2 class="text-lg font-bold text-[#142744]">Edaran Terbaru Lainnya</h2>
-                <ul class="divide-y divide-slate-200 border border-slate-200 bg-[#F8FAFC]">
-                    @foreach($recentAnnouncements as $rec)
-                        <li class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <a href="{{ route('announcements.show', $rec->slug) }}" class="text-sm font-bold text-[#142744] hover:text-[#30628C]">{{ $rec->title }}</a>
-                            <span class="text-xs font-mono text-slate-500 shrink-0">{{ ($rec->published_at ?? $rec->created_at)->format('d M Y') }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
     </div>
 </section>
 @endsection

@@ -1,97 +1,147 @@
 @extends('layouts.app', ['title' => 'Agenda Pameran — Institut Seni dan Budaya Juwuu'])
 
 @section('content')
-<section class="py-16 bg-[#142744] text-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <span class="text-xs uppercase tracking-[0.3em] text-[#8AB9E8] font-mono mb-3 block">Agenda & Pergelaran</span>
-        <h1 class="text-4xl sm:text-6xl font-black tracking-tight mb-6">Agenda Pameran</h1>
-        <p class="text-slate-300 max-w-3xl text-sm sm:text-base leading-relaxed">
-            Jadwal kegiatan pameran seni rupa, pergelaran lintas disiplin, dan presentasi karya civitas akademika JUWUU. baik yang sedang berlangsung, mendatang, maupun arsip selesai.
-        </p>
-    </div>
-</section>
+<!-- Header + Filter Status -->
+<section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin pt-section pb-gutter-xl border-b border-light-outline-variant">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-end">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+            <span class="font-mono text-label-sm uppercase text-light-secondary">PROGRAM KURATORIAL</span>
+            <h1 class="font-display text-display-md-mobile lg:text-display-md text-light-on-surface text-balance">Agenda Pameran</h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+                Jadwal pameran seni rupa, instalasi media baru, dan pergelaran terbuka yang diselenggarakan di galeri kampus JUWUU.
+            </p>
+        </div>
 
-<section class="py-20 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <!-- Filter Waktu & Pencarian -->
-        <div class="space-y-6 pb-8 border-b border-slate-200">
-            <div class="flex flex-wrap items-center gap-2.5">
-                @php($tabs = ['all' => 'Semua Agenda', 'ongoing' => 'Sedang Berlangsung', 'upcoming' => 'Mendatang', 'completed' => 'Selesai'])
-                @foreach($tabs as $key => $label)
-                    <a href="{{ route('exhibitions.index', array_filter(['waktu' => $key === 'all' ? null : $key, 'search' => request('search')])) }}"
-                        class="px-4 py-2 text-xs font-mono uppercase tracking-wider rounded-full border transition-colors {{ $activeFilter === $key ? 'bg-[#142744] text-white border-[#142744] font-bold' : 'bg-white text-[#142744] border-[#C5C6CE] hover:bg-[#DCEEFF]' }}">
-                        {{ $label }}
-                    </a>
-                @endforeach
-            </div>
-
-            <form method="GET" action="{{ route('exhibitions.index') }}" class="flex flex-col sm:flex-row gap-3">
+        <div class="lg:col-span-5">
+            <form method="GET" action="{{ route('exhibitions.index') }}" class="flex flex-col gap-gutter-xs">
                 @if($activeFilter !== 'all')
                     <input type="hidden" name="waktu" value="{{ $activeFilter }}">
                 @endif
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul pameran atau lokasi galeri..."
-                    class="flex-1 px-4 py-2.5 text-sm bg-white border border-[#C5C6CE] rounded-sm focus:border-[#142744] focus:outline-none">
-                <div class="flex gap-2">
-                    <button type="submit" class="px-6 py-2.5 bg-[#142744] text-white text-xs font-bold uppercase tracking-widest rounded-sm hover:bg-[#30628C] transition-colors">
+                <label for="exhibition-search" class="font-label text-label-md text-light-on-surface">Cari Agenda atau Lokasi</label>
+                <div class="flex gap-gutter-sm">
+                    <input id="exhibition-search" type="search" name="search" value="{{ request('search') }}" placeholder="Judul pameran atau galeri..."
+                        class="flex-1 px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-sm font-body text-body-md focus:border-light-primary focus:outline-none">
+                    <button type="submit" class="px-gutter-md py-gutter-sm bg-light-primary text-light-on-primary rounded-sm font-label text-label-md hover:bg-light-secondary transition-colors">
                         Cari
                     </button>
                     @if(request()->hasAny(['search', 'waktu']))
-                        <a href="{{ route('exhibitions.index') }}" class="px-4 py-2.5 border border-[#C5C6CE] text-xs font-semibold uppercase tracking-wider rounded-sm hover:bg-[#F2F4F6]">
+                        <a href="{{ route('exhibitions.index') }}" class="px-gutter-md py-gutter-sm border border-light-outline-variant rounded-sm font-label text-label-md text-light-primary hover:bg-light-primary-container">
                             Reset
                         </a>
                     @endif
                 </div>
             </form>
         </div>
+    </div>
 
-        @if($exhibitions->isNotEmpty())
-            <div class="space-y-6">
-                @foreach($exhibitions as $exh)
+    @php($tabs = ['all' => 'Semua', 'ongoing' => 'Berlangsung', 'upcoming' => 'Mendatang', 'completed' => 'Selesai'])
+    <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xl" role="group" aria-label="Filter status pameran">
+        @foreach($tabs as $key => $label)
+            <a href="{{ route('exhibitions.index', array_filter(['waktu' => $key === 'all' ? null : $key, 'search' => request('search')])) }}"
+                class="inline-flex items-center px-gutter-md py-gutter-sm border rounded-full font-label text-label-md transition-colors duration-150 {{ $activeFilter === $key ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant hover:bg-light-primary-container hover:border-light-primary' }}">
+                {{ $label }}
+            </a>
+        @endforeach
+    </div>
+</section>
+
+@if($exhibitions->isNotEmpty())
+    @php($spotlight = $exhibitions->first())
+    @php($remainingExhibitions = $exhibitions->slice(1))
+    @php($spotStatus = $spotlight->temporal_status)
+
+    <!-- Pameran Sorotan -->
+    <section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-section {{ $remainingExhibitions->isNotEmpty() ? 'border-b border-light-outline-variant' : '' }}">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div class="lg:col-span-7">
+                @if($spotlight->image_url)
+                    <a href="{{ route('exhibitions.show', $spotlight->slug) }}" class="block overflow-hidden rounded-sm border border-light-outline-variant">
+                        <img src="{{ $spotlight->image_url }}" alt="{{ $spotlight->title }}" class="w-full aspect-[16/9] object-cover hover:scale-[1.02] transition-transform duration-300">
+                    </a>
+                @else
+                    <div class="w-full aspect-[16/9] bg-light-primary-container border border-light-outline-variant rounded-sm flex items-center justify-center p-gutter-xl">
+                        <span class="font-display text-headline-md text-light-primary text-center">{{ $spotlight->title }}</span>
+                    </div>
+                @endif
+            </div>
+            <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+                <div class="flex flex-wrap items-center gap-gutter-md">
+                    <span class="px-gutter-sm py-gutter-xs rounded-sm font-mono text-label-sm uppercase
+                        {{ $spotStatus === 'ongoing' ? 'bg-light-primary text-light-on-primary' : ($spotStatus === 'upcoming' ? 'bg-light-primary-container text-light-on-primary-container' : 'bg-light-surface-container text-light-on-surface-variant') }}">
+                        {{ $spotlight->temporal_status_label }}
+                    </span>
+                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+                        {{ $spotlight->start_date->format('d M Y') }} &ndash; {{ $spotlight->end_date->format('d M Y') }}
+                    </span>
+                </div>
+                <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">
+                    <a href="{{ route('exhibitions.show', $spotlight->slug) }}" class="hover:text-light-secondary transition-colors">{{ $spotlight->title }}</a>
+                </h2>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty line-clamp-3">
+                    {{ $spotlight->description }}
+                </p>
+                <div class="py-gutter-md border-y border-light-outline-variant flex flex-col gap-gutter-xs">
+                    <span class="font-mono text-label-sm text-light-on-surface-variant">LOKASI: {{ $spotlight->location }}</span>
+                </div>
+                <a href="{{ route('exhibitions.show', $spotlight->slug) }}" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-md bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg hover:bg-light-secondary transition-colors w-fit">
+                    <span>Lihat Detail Pameran</span>
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Daftar Agenda Terstruktur 12-Kolom -->
+    @if($remainingExhibitions->isNotEmpty())
+        <section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-section">
+            <div class="flex flex-col divide-y divide-light-outline-variant border-t border-b border-light-outline-variant">
+                @foreach($remainingExhibitions as $exh)
                     @php($tStatus = $exh->temporal_status)
-                    <article class="border border-slate-200 hover:border-[#142744] transition-colors bg-[#F8FAFC] flex flex-col md:flex-row overflow-hidden group">
-                        @if($exh->image_url)
-                            <a href="{{ route('exhibitions.show', $exh->slug) }}" class="md:w-72 shrink-0 aspect-[16/10] md:aspect-auto bg-slate-200 overflow-hidden border-b md:border-b-0 md:border-r border-slate-200">
-                                <img src="{{ $exh->image_url }}" alt="{{ $exh->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <article class="py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-baseline">
+                        <div class="md:col-span-3 flex flex-col gap-gutter-xs">
+                            <span class="px-gutter-sm py-gutter-xs rounded-sm font-mono text-label-sm uppercase w-fit
+                                {{ $tStatus === 'ongoing' ? 'bg-light-primary text-light-on-primary' : ($tStatus === 'upcoming' ? 'bg-light-tertiary-container text-light-on-tertiary-container' : 'bg-light-surface-container text-light-on-surface-variant') }}">
+                                {{ $exh->temporal_status_label }}
+                            </span>
+                            <span class="font-mono text-label-md text-light-on-surface-variant tabular-nums">
+                                {{ $exh->start_date->format('d M') }} &ndash; {{ $exh->end_date->format('d M Y') }}
+                            </span>
+                        </div>
+                        <div class="md:col-span-6 flex flex-col gap-gutter-xs">
+                            <h3 class="font-headline text-headline-md text-light-on-surface">
+                                <a href="{{ route('exhibitions.show', $exh->slug) }}" class="hover:text-light-secondary transition-colors">{{ $exh->title }}</a>
+                            </h3>
+                            <p class="font-body text-body-md text-light-on-surface-variant line-clamp-2">{{ $exh->description }}</p>
+                        </div>
+                        <div class="md:col-span-3 md:text-right flex md:flex-col md:items-end justify-between gap-gutter-xs">
+                            <span class="font-label text-label-md text-light-primary">{{ $exh->location }}</span>
+                            <a href="{{ route('exhibitions.show', $exh->slug) }}" class="font-mono text-label-sm uppercase text-light-secondary hover:underline">
+                                Detail &rarr;
                             </a>
-                        @endif
-                        <div class="p-6 sm:p-8 flex-1 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                            <div class="space-y-2.5 max-w-2xl">
-                                <div class="flex flex-wrap items-center gap-3">
-                                    <span class="px-2.5 py-1 text-[10px] font-mono uppercase tracking-widest font-bold
-                                        {{ $tStatus === 'ongoing' ? 'bg-[#142744] text-white' : ($tStatus === 'upcoming' ? 'bg-[#F5E5D9] text-[#221A13]' : 'bg-[#ECEEF0] text-[#44474D]') }}">
-                                        {{ $exh->temporal_status_label }}
-                                    </span>
-                                    <span class="text-xs font-mono text-[#30628C] font-semibold">
-                                        {{ $exh->start_date->format('d M Y') }} &ndash; {{ $exh->end_date->format('d M Y') }}
-                                    </span>
-                                </div>
-                                <h2 class="text-2xl font-bold text-[#142744] group-hover:text-[#30628C] transition-colors">
-                                    <a href="{{ route('exhibitions.show', $exh->slug) }}">{{ $exh->title }}</a>
-                                </h2>
-                                <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">{{ $exh->description }}</p>
-                                <p class="text-xs text-slate-500 font-mono">Lokasi: {{ $exh->location }}</p>
-                            </div>
-                            <div class="shrink-0">
-                                <a href="{{ route('exhibitions.show', $exh->slug) }}" class="inline-flex items-center text-xs font-bold uppercase tracking-widest text-[#142744] hover:text-[#30628C] transition-colors">
-                                    Lihat Info Lengkap &rarr;
-                                </a>
-                            </div>
                         </div>
                     </article>
                 @endforeach
             </div>
 
             @if($exhibitions->hasPages())
-                <div class="pt-6">
+                <div class="pt-gutter-xl">
                     {{ $exhibitions->links() }}
                 </div>
             @endif
-        @else
-            <x-empty-state
-                title="Agenda Pameran Tidak Ditemukan"
-                message="Belum ada pameran yang terdaftar pada kategori waktu atau kata kunci pencarian ini."
-            />
-        @endif
-    </div>
-</section>
+        </section>
+    @elseif($exhibitions->hasPages())
+        <section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin pb-section">
+            {{ $exhibitions->links() }}
+        </section>
+    @endif
+@else
+    <section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-section">
+        <x-empty-state
+            title="Agenda Pameran Tidak Ditemukan"
+            message="Belum ada pameran yang terdaftar pada kategori waktu atau pencarian ini."
+        />
+    </section>
+@endif
 @endsection

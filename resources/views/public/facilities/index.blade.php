@@ -1,58 +1,54 @@
 @extends('layouts.app', ['title' => 'Fasilitas Kampus — Institut Seni dan Budaya Juwuu'])
 
 @section('content')
-<section class="py-16 bg-[#142744] text-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <span class="text-xs uppercase tracking-[0.3em] text-[#8AB9E8] font-mono mb-3 block">Infrastruktur Kampus</span>
-        <h1 class="text-4xl sm:text-6xl font-black tracking-tight mb-6">Fasilitas & Studio</h1>
-        <p class="text-slate-300 max-w-3xl text-sm sm:text-base leading-relaxed">
-            Fasilitas studio mandiri, laboratorium kreatif, galeri pameran, dan ruang eksperimen artistik untuk mendukung penciptaan karya civitas akademika JUWUU.
+<section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin pt-section pb-gutter-xl border-b border-light-outline-variant">
+    <div class="max-w-3xl flex flex-col gap-gutter-md">
+        <span class="font-mono text-label-sm uppercase text-light-secondary">INFRASTRUKTUR KAMPUS</span>
+        <h1 class="font-display text-display-md-mobile lg:text-display-md text-light-on-surface text-balance">Fasilitas &amp; Studio</h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+            Ruang studio penciptaan, laboratorium fabrikasi &amp; media baru, galeri pamer publik, serta perpustakaan arsip seni JUWUU.
         </p>
     </div>
 </section>
 
-<section class="py-24 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        @if($facilities->isNotEmpty())
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                @foreach($facilities as $fac)
-                    <article class="border border-slate-200 bg-[#F8FAFC] flex flex-col justify-between hover:border-[#142744] transition-colors overflow-hidden">
-                        <div>
-                            @if($fac->image_url)
-                                <div class="aspect-[16/10] bg-slate-200 overflow-hidden border-b border-slate-200">
-                                    <img src="{{ $fac->image_url }}" alt="{{ $fac->name }}" class="w-full h-full object-cover">
-                                </div>
-                            @endif
-                            <div class="p-8">
-                                <span class="text-[10px] font-mono uppercase tracking-widest text-[#142744] bg-[#DCEEFF] px-2.5 py-1 inline-block mb-4 font-bold">
-                                    Sarana & Studio
-                                </span>
-                                <h2 class="text-2xl font-bold text-[#142744] mb-3">{{ $fac->name }}</h2>
-                                @if($fac->description)
-                                    <p class="text-xs text-slate-600 leading-relaxed mb-3">{{ $fac->description }}</p>
-                                @endif
-                                @if($fac->content)
-                                    <div class="text-xs text-slate-600 leading-relaxed border-t border-slate-200 pt-3 mt-3">
-                                        {!! nl2br(e(\Illuminate\Support\Str::limit($fac->content, 240))) !!}
-                                    </div>
-                                @endif
+<section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-section">
+    @if($facilities->isNotEmpty())
+        <div class="flex flex-col divide-y divide-light-outline-variant border-y border-light-outline-variant">
+            @foreach($facilities as $fac)
+                <article class="py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
+                    <div class="md:col-span-5">
+                        @if($fac->image_url)
+                            <img src="{{ $fac->image_url }}" alt="{{ $fac->name }}" class="w-full aspect-[16/10] object-cover rounded-sm border border-light-outline-variant">
+                        @else
+                            <div class="w-full aspect-[16/10] bg-light-primary-container border border-light-outline-variant rounded-sm flex items-center justify-center p-gutter-lg">
+                                <span class="font-mono text-label-sm uppercase text-light-primary">{{ $fac->name }}</span>
                             </div>
-                        </div>
-                        <div class="px-8 py-4 border-t border-slate-200 text-[11px] text-slate-500 font-mono bg-white">
-                            Institut Seni dan Budaya Juwuu
-                        </div>
-                    </article>
-                @endforeach
-            </div>
+                        @endif
+                    </div>
 
-            @if($facilities->hasPages())
-                <div class="mt-12">
-                    {{ $facilities->links() }}
-                </div>
-            @endif
-        @else
-            <x-empty-state title="Data Fasilitas Belum Tersedia" message="Daftar fasilitas dan studio kampus sedang diperbarui oleh pengelola." />
+                    <div class="md:col-span-7 flex flex-col gap-gutter-sm">
+                        <span class="font-mono text-label-sm uppercase text-light-secondary">SARANA &amp; LABORATORIUM</span>
+                        <h2 class="font-headline text-headline-md text-light-on-surface">{{ $fac->name }}</h2>
+                        @if($fac->description)
+                            <p class="font-body text-body-md text-light-on-surface">{{ $fac->description }}</p>
+                        @endif
+                        @if($fac->content)
+                            <div class="font-body text-body-md text-light-on-surface-variant pt-gutter-xs">
+                                {!! nl2br(e($fac->content)) !!}
+                            </div>
+                        @endif
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        @if($facilities->hasPages())
+            <div class="pt-gutter-xl">
+                {{ $facilities->links() }}
+            </div>
         @endif
-    </div>
+    @else
+        <x-empty-state title="Data Fasilitas Belum Tersedia" message="Daftar fasilitas dan studio kampus sedang diperbarui oleh pengelola." />
+    @endif
 </section>
 @endsection
