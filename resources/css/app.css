@@ -39,7 +39,7 @@
     --color-light-error: #BA1A1A;
     --color-light-on-error: #FFFFFF;
 
-    /* Font Families */
+    /* Font Families — Satu sistem sans-serif konsisten */
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
@@ -47,7 +47,7 @@
     --font-title: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
     --font-body: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
     --font-label: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-mono: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
 
     /* Typography Scale */
     --text-display-lg: 64px;
@@ -107,17 +107,17 @@
 
     --text-label-lg: 14px;
     --text-label-lg--line-height: 20px;
-    --text-label-lg--letter-spacing: 0.1px;
+    --text-label-lg--letter-spacing: 0px;
     --text-label-lg--font-weight: 500;
 
-    --text-label-md: 12px;
-    --text-label-md--line-height: 16px;
-    --text-label-md--letter-spacing: 0.3px;
+    --text-label-md: 13px;
+    --text-label-md--line-height: 18px;
+    --text-label-md--letter-spacing: 0px;
     --text-label-md--font-weight: 500;
 
-    --text-label-sm: 12px;
-    --text-label-sm--line-height: 16px;
-    --text-label-sm--letter-spacing: 0.6px;
+    --text-label-sm: 13px;
+    --text-label-sm--line-height: 18px;
+    --text-label-sm--letter-spacing: 0px;
     --text-label-sm--font-weight: 500;
 
     /* Architectural 8px Rhythm Spacing */

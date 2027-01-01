@@ -3,14 +3,14 @@
 @section('content')
 <section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin pt-section pb-gutter-xl border-b border-light-outline-variant">
     <div class="max-w-3xl flex flex-col gap-gutter-md">
-        <a href="{{ route('announcements.index') }}" class="font-label text-label-md text-light-primary hover:text-light-secondary w-fit">
+        <a href="{{ route('announcements.index') }}" class="font-label text-label-lg text-light-primary hover:text-light-secondary w-fit">
             &larr; Kembali ke Pengumuman
         </a>
-        <div class="flex flex-wrap items-center gap-gutter-md">
-            <span class="px-gutter-sm py-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container rounded-sm font-mono text-label-sm uppercase">
-                EDARAN RESMI
+        <div class="flex flex-wrap items-center gap-3">
+            <span class="px-3 py-1 bg-light-tertiary-container text-light-on-tertiary-container rounded-sm font-label text-sm font-semibold">
+                Edaran Resmi
             </span>
-            <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+            <span class="font-body text-sm text-light-on-surface-variant tabular-nums">
                 {{ ($announcement->published_at ?? $announcement->created_at)->format('d F Y') }}
             </span>
         </div>
@@ -29,11 +29,11 @@
         @if($announcement->attachment_url)
             <div class="bg-light-primary-container text-light-on-primary-container border border-light-outline-variant rounded-sm p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
                 <div>
-                    <span class="font-mono text-label-sm uppercase text-light-secondary block mb-gutter-xs">DOKUMEN LAMPIRAN</span>
-                    <p class="font-title text-title-md text-light-on-primary-container">Unduh dokumen resmi pendukung pengumuman ini.</p>
+                    <h2 class="font-headline text-title-md text-light-primary">Dokumen Lampiran</h2>
+                    <p class="font-body text-sm text-light-on-primary-container mt-0.5">Unduh dokumen resmi pendukung pengumuman ini.</p>
                 </div>
                 <a href="{{ $announcement->attachment_url }}" target="_blank" rel="noopener"
-                    class="shrink-0 inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-light-primary text-light-on-primary rounded-sm font-label text-label-md hover:bg-light-secondary transition-colors">
+                    class="shrink-0 inline-flex items-center justify-center px-gutter-lg py-2.5 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg hover:bg-light-secondary transition-colors">
                     Buka Lampiran &nearr;
                 </a>
             </div>
@@ -43,7 +43,7 @@
             <a href="{{ route('announcements.index') }}" class="font-label text-label-lg text-light-primary border-b border-light-primary pb-0.5 hover:text-light-secondary">
                 &larr; Daftar Pengumuman
             </a>
-            <a href="{{ route('contact') }}" class="px-gutter-lg py-gutter-sm bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded-sm font-label text-label-md hover:bg-light-primary-container hover:border-light-primary transition-colors">
+            <a href="{{ route('contact') }}" class="px-gutter-lg py-2.5 bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded-sm font-label text-label-lg hover:bg-light-primary-container hover:border-light-primary transition-colors">
                 Hubungi Sekretariat
             </a>
         </div>

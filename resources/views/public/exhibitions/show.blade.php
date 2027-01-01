@@ -3,17 +3,17 @@
 @section('content')
 <section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin pt-section pb-gutter-xl border-b border-light-outline-variant">
     <div class="max-w-4xl flex flex-col gap-gutter-md">
-        <a href="{{ route('exhibitions.index') }}" class="font-label text-label-md text-light-primary hover:text-light-secondary w-fit">
+        <a href="{{ route('exhibitions.index') }}" class="font-label text-label-lg text-light-primary hover:text-light-secondary w-fit">
             &larr; Kembali ke Agenda Pameran
         </a>
 
         @php($tStatus = $exhibition->temporal_status)
-        <div class="flex flex-wrap items-center gap-gutter-md">
-            <span class="px-gutter-sm py-gutter-xs rounded-sm font-mono text-label-sm uppercase
+        <div class="flex flex-wrap items-center gap-3">
+            <span class="px-3 py-1 rounded-sm font-label text-sm font-semibold
                 {{ $tStatus === 'ongoing' ? 'bg-light-primary text-light-on-primary' : ($tStatus === 'upcoming' ? 'bg-light-primary-container text-light-on-primary-container' : 'bg-light-surface-container text-light-on-surface-variant') }}">
                 {{ $exhibition->temporal_status_label }}
             </span>
-            <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+            <span class="font-body text-sm text-light-on-surface-variant tabular-nums">
                 {{ $exhibition->start_date->format('d M Y') }} &ndash; {{ $exhibition->end_date->format('d M Y') }}
             </span>
         </div>
@@ -34,18 +34,18 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md p-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-sm">
             <div>
-                <span class="font-mono text-label-sm uppercase text-light-on-surface-variant block mb-gutter-xs">RENTANG TANGGAL</span>
-                <span class="font-mono text-body-md text-light-on-surface tabular-nums">
+                <span class="font-label text-sm text-light-on-surface-variant block mb-1">Tanggal Pelaksanaan</span>
+                <span class="font-body text-body-md font-medium text-light-on-surface tabular-nums">
                     {{ $exhibition->start_date->format('d M Y') }} &ndash; {{ $exhibition->end_date->format('d M Y') }}
                 </span>
             </div>
             <div>
-                <span class="font-mono text-label-sm uppercase text-light-on-surface-variant block mb-gutter-xs">LOKASI GALERI</span>
-                <span class="font-body text-body-md text-light-on-surface">{{ $exhibition->location }}</span>
+                <span class="font-label text-sm text-light-on-surface-variant block mb-1">Lokasi Galeri</span>
+                <span class="font-body text-body-md font-medium text-light-on-surface">{{ $exhibition->location }}</span>
             </div>
             <div>
-                <span class="font-mono text-label-sm uppercase text-light-on-surface-variant block mb-gutter-xs">STATUS AGENDA</span>
-                <span class="font-mono text-body-md text-light-secondary uppercase">{{ $exhibition->temporal_status_label }}</span>
+                <span class="font-label text-sm text-light-on-surface-variant block mb-1">Status Agenda</span>
+                <span class="font-body text-body-md font-medium text-light-secondary">{{ $exhibition->temporal_status_label }}</span>
             </div>
         </div>
 
@@ -57,7 +57,7 @@
             <a href="{{ route('exhibitions.index') }}" class="font-label text-label-lg text-light-primary border-b border-light-primary pb-0.5 hover:text-light-secondary">
                 &larr; Daftar Agenda Pameran
             </a>
-            <a href="{{ route('contact') }}" class="px-gutter-lg py-gutter-sm bg-light-primary text-light-on-primary rounded-sm font-label text-label-md hover:bg-light-secondary transition-colors">
+            <a href="{{ route('contact') }}" class="px-gutter-lg py-2.5 bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg hover:bg-light-secondary transition-colors">
                 Informasi Kunjungan Galeri
             </a>
         </div>
@@ -67,11 +67,11 @@
 @if($otherExhibitions->isNotEmpty())
     <section class="border-t border-light-outline-variant bg-light-surface-container-lowest">
         <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-section">
-            <x-section-heading title="Agenda Lainnya" subtitle="PROGRAM KURATORIAL" />
+            <x-section-heading title="Agenda Lainnya" />
             <div class="flex flex-col divide-y divide-light-outline-variant border-t border-b border-light-outline-variant">
                 @foreach($otherExhibitions as $other)
                     <article class="py-gutter-lg grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-baseline">
-                        <div class="md:col-span-3 font-mono text-label-sm text-light-secondary uppercase tabular-nums">
+                        <div class="md:col-span-3 font-body text-sm text-light-secondary tabular-nums">
                             {{ $other->temporal_status_label }} &middot; {{ $other->start_date->format('d M Y') }}
                         </div>
                         <div class="md:col-span-6">
@@ -79,7 +79,7 @@
                                 {{ $other->title }}
                             </a>
                         </div>
-                        <div class="md:col-span-3 md:text-right font-label text-label-md text-light-on-surface-variant">
+                        <div class="md:col-span-3 md:text-right font-body text-sm text-light-on-surface-variant">
                             {{ $other->location }}
                         </div>
                     </article>

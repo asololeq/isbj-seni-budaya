@@ -53,11 +53,16 @@ trait HasContentMediaAndSlug
             return null;
         }
 
-        if (Str::startsWith($path, ['http://', 'https://'])) {
+        if (Str::startsWith($path, ['http://', 'https://', '/'])) {
             return $path;
         }
 
-        return Storage::disk(config('filesystems.uploads_disk', 'public'))->url($path);
+        $disk = config('filesystems.uploads_disk', 'public');
+        if ($disk === 'public') {
+            return '/storage/' . ltrim($path, '/');
+        }
+
+        return Storage::disk($disk)->url($path);
     }
 
     public function getImageUrlAttribute(): ?string

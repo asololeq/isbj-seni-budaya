@@ -1,9 +1,8 @@
 <header x-data="{ menuOpen: false }" class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
     <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin h-16 lg:h-20 flex items-center justify-between gap-gutter-md">
         <!-- Brand Wordmark -->
-        <a href="{{ route('home') }}" class="flex items-baseline gap-gutter-sm shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
+        <a href="{{ route('home') }}" class="flex items-center shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">
             <span class="font-display text-headline-md tracking-tight text-light-primary">JUWUU</span>
-            <span class="hidden sm:inline font-mono text-label-sm uppercase text-light-on-surface-variant">ISBJ</span>
         </a>
 
         <!-- Desktop Navigation -->
@@ -35,11 +34,11 @@
         <!-- Auth / Mobile Drawer Toggle -->
         <div class="flex items-center gap-gutter-sm shrink-0">
             @auth
-                <a href="{{ route('admin.dashboard') }}" class="hidden sm:inline-flex items-center justify-center px-gutter-md py-gutter-sm bg-light-primary text-light-on-primary rounded-sm font-label text-label-md hover:bg-light-secondary transition-colors duration-150">
+                <a href="{{ route('admin.dashboard') }}" class="hidden sm:inline-flex items-center justify-center px-gutter-md py-gutter-sm bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg hover:bg-light-secondary transition-colors duration-150">
                     Dashboard
                 </a>
             @else
-                <a href="{{ route('login') }}" class="hidden sm:inline-flex items-center justify-center px-gutter-md py-gutter-sm bg-light-surface text-light-primary border border-light-outline-variant rounded-sm font-label text-label-md hover:bg-light-primary-container hover:border-light-primary transition-colors duration-150">
+                <a href="{{ route('login') }}" class="hidden sm:inline-flex items-center justify-center px-gutter-md py-gutter-sm bg-light-surface text-light-primary border border-light-outline-variant rounded-sm font-label text-label-lg hover:bg-light-primary-container hover:border-light-primary transition-colors duration-150">
                     Masuk
                 </a>
             @endauth

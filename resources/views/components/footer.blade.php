@@ -12,8 +12,8 @@
             </div>
 
             <!-- Navigasi Utama -->
-            <div class="md:col-span-4 flex flex-col gap-gutter-sm">
-                <span class="font-mono text-label-sm uppercase text-light-secondary-container">NAVIGASI</span>
+            <div class="md:col-span-4 flex flex-col gap-gutter-md">
+                <h3 class="font-headline text-title-md text-light-secondary-container">Navigasi</h3>
                 <div class="grid grid-cols-2 gap-x-gutter-md gap-y-gutter-sm">
                     <a href="{{ route('profile') }}" class="font-body text-body-md text-light-on-primary hover:text-light-secondary-container transition-colors">Profil Institusi</a>
                     <a href="{{ route('news.index') }}" class="font-body text-body-md text-light-on-primary hover:text-light-secondary-container transition-colors">Berita Kampus</a>
@@ -28,16 +28,16 @@
 
             <!-- Korespondensi & Akses Pengelola -->
             <div class="md:col-span-3 flex flex-col gap-gutter-sm">
-                <span class="font-mono text-label-sm uppercase text-light-secondary-container">KORESPONDENSI</span>
+                <h3 class="font-headline text-title-md text-light-secondary-container mb-gutter-xs">Korespondensi</h3>
                 <a href="mailto:sekretariat@juwuu.ac.id" class="font-body text-body-md text-light-on-primary hover:text-light-secondary-container transition-colors">sekretariat@juwuu.ac.id</a>
-                <span class="font-mono text-body-md text-light-primary-container tabular-nums">(021) 555-JUWUU</span>
+                <span class="font-body text-body-md text-light-primary-container tabular-nums">(021) 555-JUWUU</span>
                 <div class="pt-gutter-sm">
                     @auth
-                        <a href="{{ route('admin.dashboard') }}" class="font-label text-label-md text-light-tertiary-container hover:text-light-secondary-container underline underline-offset-4">
+                        <a href="{{ route('admin.dashboard') }}" class="font-label text-label-lg text-light-tertiary-container hover:text-light-secondary-container underline underline-offset-4">
                             Dashboard Pengelola &rarr;
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="font-label text-label-md text-light-primary-container hover:text-light-secondary-container underline underline-offset-4">
+                        <a href="{{ route('login') }}" class="font-label text-label-lg text-light-primary-container hover:text-light-secondary-container underline underline-offset-4">
                             Login Pengelola &rarr;
                         </a>
                     @endauth
@@ -45,12 +45,9 @@
             </div>
         </div>
 
-        <div class="pt-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm">
-            <span class="font-label text-label-md text-light-primary-container">
+        <div class="pt-gutter-lg">
+            <span class="font-body text-label-lg text-light-primary-container">
                 &copy; {{ date('Y') }} Institut Seni dan Budaya Juwuu (ISBJ). Seluruh hak cipta dilindungi.
-            </span>
-            <span class="font-mono text-label-sm uppercase text-light-secondary-container">
-                PORTAL AKADEMIK &amp; KURATORIAL
             </span>
         </div>
     </div>

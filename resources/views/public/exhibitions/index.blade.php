@@ -4,8 +4,7 @@
 <!-- Header + Filter Status -->
 <section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin pt-section pb-gutter-xl border-b border-light-outline-variant">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-end">
-        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
-            <span class="font-mono text-label-sm uppercase text-light-secondary">PROGRAM KURATORIAL</span>
+        <div class="lg:col-span-7 flex flex-col gap-gutter-sm">
             <h1 class="font-display text-display-md-mobile lg:text-display-md text-light-on-surface text-balance">Agenda Pameran</h1>
             <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
                 Jadwal pameran seni rupa, instalasi media baru, dan pergelaran terbuka yang diselenggarakan di galeri kampus JUWUU.
@@ -13,19 +12,19 @@
         </div>
 
         <div class="lg:col-span-5">
-            <form method="GET" action="{{ route('exhibitions.index') }}" class="flex flex-col gap-gutter-xs">
+            <form method="GET" action="{{ route('exhibitions.index') }}" class="flex flex-col gap-1.5">
                 @if($activeFilter !== 'all')
                     <input type="hidden" name="waktu" value="{{ $activeFilter }}">
                 @endif
-                <label for="exhibition-search" class="font-label text-label-md text-light-on-surface">Cari Agenda atau Lokasi</label>
+                <label for="exhibition-search" class="font-label text-label-lg text-light-on-surface">Cari Agenda atau Lokasi</label>
                 <div class="flex gap-gutter-sm">
                     <input id="exhibition-search" type="search" name="search" value="{{ request('search') }}" placeholder="Judul pameran atau galeri..."
                         class="flex-1 px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-sm font-body text-body-md focus:border-light-primary focus:outline-none">
-                    <button type="submit" class="px-gutter-md py-gutter-sm bg-light-primary text-light-on-primary rounded-sm font-label text-label-md hover:bg-light-secondary transition-colors">
+                    <button type="submit" class="px-gutter-md py-gutter-sm bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg hover:bg-light-secondary transition-colors">
                         Cari
                     </button>
                     @if(request()->hasAny(['search', 'waktu']))
-                        <a href="{{ route('exhibitions.index') }}" class="px-gutter-md py-gutter-sm border border-light-outline-variant rounded-sm font-label text-label-md text-light-primary hover:bg-light-primary-container">
+                        <a href="{{ route('exhibitions.index') }}" class="px-gutter-md py-gutter-sm border border-light-outline-variant rounded-sm font-label text-sm text-light-primary hover:bg-light-primary-container">
                             Reset
                         </a>
                     @endif
@@ -38,7 +37,7 @@
     <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xl" role="group" aria-label="Filter status pameran">
         @foreach($tabs as $key => $label)
             <a href="{{ route('exhibitions.index', array_filter(['waktu' => $key === 'all' ? null : $key, 'search' => request('search')])) }}"
-                class="inline-flex items-center px-gutter-md py-gutter-sm border rounded-full font-label text-label-md transition-colors duration-150 {{ $activeFilter === $key ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant hover:bg-light-primary-container hover:border-light-primary' }}">
+                class="inline-flex items-center px-gutter-md py-2 border rounded-full font-label text-sm transition-colors duration-150 {{ $activeFilter === $key ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant hover:bg-light-primary-container hover:border-light-primary' }}">
                 {{ $label }}
             </a>
         @endforeach
@@ -65,12 +64,12 @@
                 @endif
             </div>
             <div class="lg:col-span-5 flex flex-col gap-gutter-md">
-                <div class="flex flex-wrap items-center gap-gutter-md">
-                    <span class="px-gutter-sm py-gutter-xs rounded-sm font-mono text-label-sm uppercase
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="px-3 py-1 rounded-sm font-label text-sm font-semibold
                         {{ $spotStatus === 'ongoing' ? 'bg-light-primary text-light-on-primary' : ($spotStatus === 'upcoming' ? 'bg-light-primary-container text-light-on-primary-container' : 'bg-light-surface-container text-light-on-surface-variant') }}">
                         {{ $spotlight->temporal_status_label }}
                     </span>
-                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+                    <span class="font-body text-sm text-light-on-surface-variant tabular-nums">
                         {{ $spotlight->start_date->format('d M Y') }} &ndash; {{ $spotlight->end_date->format('d M Y') }}
                     </span>
                 </div>
@@ -80,8 +79,8 @@
                 <p class="font-body text-body-md text-light-on-surface-variant text-pretty line-clamp-3">
                     {{ $spotlight->description }}
                 </p>
-                <div class="py-gutter-md border-y border-light-outline-variant flex flex-col gap-gutter-xs">
-                    <span class="font-mono text-label-sm text-light-on-surface-variant">LOKASI: {{ $spotlight->location }}</span>
+                <div class="py-3 border-y border-light-outline-variant">
+                    <span class="font-body text-sm text-light-on-surface-variant">Lokasi: <strong class="font-medium text-light-on-surface">{{ $spotlight->location }}</strong></span>
                 </div>
                 <a href="{{ route('exhibitions.show', $spotlight->slug) }}" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-md bg-light-primary text-light-on-primary rounded-sm font-label text-label-lg hover:bg-light-secondary transition-colors w-fit">
                     <span>Lihat Detail Pameran</span>
@@ -100,25 +99,25 @@
                 @foreach($remainingExhibitions as $exh)
                     @php($tStatus = $exh->temporal_status)
                     <article class="py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-baseline">
-                        <div class="md:col-span-3 flex flex-col gap-gutter-xs">
-                            <span class="px-gutter-sm py-gutter-xs rounded-sm font-mono text-label-sm uppercase w-fit
+                        <div class="md:col-span-3 flex flex-col gap-1.5">
+                            <span class="px-2.5 py-1 rounded-sm font-label text-xs font-semibold w-fit
                                 {{ $tStatus === 'ongoing' ? 'bg-light-primary text-light-on-primary' : ($tStatus === 'upcoming' ? 'bg-light-tertiary-container text-light-on-tertiary-container' : 'bg-light-surface-container text-light-on-surface-variant') }}">
                                 {{ $exh->temporal_status_label }}
                             </span>
-                            <span class="font-mono text-label-md text-light-on-surface-variant tabular-nums">
+                            <span class="font-body text-sm text-light-on-surface-variant tabular-nums">
                                 {{ $exh->start_date->format('d M') }} &ndash; {{ $exh->end_date->format('d M Y') }}
                             </span>
                         </div>
-                        <div class="md:col-span-6 flex flex-col gap-gutter-xs">
+                        <div class="md:col-span-6 flex flex-col gap-1.5">
                             <h3 class="font-headline text-headline-md text-light-on-surface">
                                 <a href="{{ route('exhibitions.show', $exh->slug) }}" class="hover:text-light-secondary transition-colors">{{ $exh->title }}</a>
                             </h3>
                             <p class="font-body text-body-md text-light-on-surface-variant line-clamp-2">{{ $exh->description }}</p>
                         </div>
-                        <div class="md:col-span-3 md:text-right flex md:flex-col md:items-end justify-between gap-gutter-xs">
-                            <span class="font-label text-label-md text-light-primary">{{ $exh->location }}</span>
-                            <a href="{{ route('exhibitions.show', $exh->slug) }}" class="font-mono text-label-sm uppercase text-light-secondary hover:underline">
-                                Detail &rarr;
+                        <div class="md:col-span-3 md:text-right flex md:flex-col md:items-end justify-between gap-1.5">
+                            <span class="font-body text-sm font-medium text-light-primary">{{ $exh->location }}</span>
+                            <a href="{{ route('exhibitions.show', $exh->slug) }}" class="font-label text-sm text-light-secondary hover:underline">
+                                Lihat Detail &rarr;
                             </a>
                         </div>
                     </article>
