@@ -4,7 +4,7 @@
         {{ $title }}
     </h2>
     @if($actionText && $actionUrl)
-        <a href="{{ $actionUrl }}" class="font-label text-label-lg text-light-primary border-b border-light-primary pb-0.5 hover:text-light-secondary transition-colors w-fit">
+        <a href="{{ $actionUrl }}" class="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-white text-[#142744] border border-[#C5C6CE] rounded-sm font-label text-label-lg hover:bg-[#DCEEFF] hover:border-[#142744] transition-colors w-fit">
             {{ $actionText }}
         </a>
     @endif

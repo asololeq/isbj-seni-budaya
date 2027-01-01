@@ -72,11 +72,8 @@
                         Didirikan sebagai pusat eksperimentasi artistik dan kajian kebudayaan, Institut Seni dan Budaya Juwuu (JUWUU) memadukan studio penciptaan fisik dengan laboratorium media baru.
                     </p>
                 </div>
-                <a href="{{ route('profile') }}" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:text-light-secondary w-fit border-b border-light-primary pb-1 transition-colors">
+                <a href="{{ route('profile') }}" class="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-white text-[#142744] border border-[#C5C6CE] rounded-sm font-label text-label-lg hover:bg-[#DCEEFF] hover:border-[#142744] transition-colors w-fit">
                     <span>Pelajari Profil Institusi</span>
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7v9" />
-                    </svg>
                 </a>
             </div>
 
@@ -117,7 +114,7 @@
                     Klik salah satu karya di bawah untuk memperluas catatan kuratorial secara langsung.
                 </p>
             </div>
-            <a href="{{ route('artworks.index') }}" class="font-label text-label-lg text-light-primary border-b border-light-primary pb-0.5 hover:text-light-secondary w-fit shrink-0">
+            <a href="{{ route('artworks.index') }}" class="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-white text-[#142744] border border-[#C5C6CE] rounded-sm font-label text-label-lg hover:bg-[#DCEEFF] hover:border-[#142744] transition-colors w-fit shrink-0">
                 Lihat Seluruh Galeri Karya
             </a>
         </div>
@@ -420,7 +417,7 @@
                                         {{ $prodi->description ?: \Illuminate\Support\Str::limit($prodi->content, 120) }}
                                     </p>
                                 </div>
-                                <span class="font-label text-sm text-light-secondary shrink-0">&rarr;</span>
+                                <span class="hidden"></span>
                             </a>
                         @endforeach
                     </div>

@@ -33,12 +33,12 @@
                 <span class="font-body text-body-md text-light-primary-container tabular-nums">(021) 555-JUWUU</span>
                 <div class="pt-gutter-sm">
                     @auth
-                        <a href="{{ route('admin.dashboard') }}" class="font-label text-label-lg text-light-tertiary-container hover:text-light-secondary-container underline underline-offset-4">
-                            Dashboard Pengelola &rarr;
+                        <a href="{{ route('admin.dashboard') }}" class="inline-block font-label text-label-lg text-light-tertiary-container border border-white/25 px-3.5 py-1.5 rounded-sm hover:bg-white/10 transition-colors">
+                            Dashboard Pengelola
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="font-label text-label-lg text-light-primary-container hover:text-light-secondary-container underline underline-offset-4">
-                            Login Pengelola &rarr;
+                        <a href="{{ route('login') }}" class="inline-block font-label text-label-lg text-light-primary-container border border-white/25 px-3.5 py-1.5 rounded-sm hover:bg-white/10 transition-colors">
+                            Login Pengelola
                         </a>
                     @endauth
                 </div>

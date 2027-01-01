@@ -3,8 +3,8 @@
 @section('content')
 <section class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin pt-section pb-gutter-xl border-b border-light-outline-variant">
     <div class="max-w-3xl flex flex-col gap-gutter-sm">
-        <a href="{{ route('study-programs.index') }}" class="font-label text-label-lg text-light-primary hover:text-light-secondary w-fit mb-1">
-            &larr; Kembali ke Program Studi
+        <a href="{{ route('study-programs.index') }}" class="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-white text-[#142744] border border-[#C5C6CE] rounded-sm font-label text-label-lg hover:bg-[#DCEEFF] hover:border-[#142744] transition-colors w-fit mb-1">
+            Kembali ke Program Studi
         </a>
         <h1 class="font-display text-display-md-mobile lg:text-display-md text-light-on-surface text-balance">{{ $program->name }}</h1>
         @if($program->description)
@@ -49,7 +49,7 @@
                             <li class="py-2.5 first:pt-0 last:pb-0">
                                 <a href="{{ route('study-programs.show', $other->slug) }}" class="font-label text-label-lg text-light-on-surface hover:text-light-secondary flex items-center justify-between">
                                     <span>{{ $other->name }}</span>
-                                    <span>&rarr;</span>
+                                <span class="hidden"></span>
                                 </a>
                             </li>
                         @endforeach

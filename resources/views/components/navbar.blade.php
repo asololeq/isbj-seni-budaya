@@ -25,7 +25,7 @@
                 @php($isActive = request()->routeIs($nav['active']))
                 <a href="{{ route($nav['route']) }}"
                     @if($isActive) aria-current="page" @endif
-                    class="font-label text-label-lg transition-colors duration-150 {{ $isActive ? 'text-light-primary border-b-2 border-light-primary pb-1' : 'text-light-on-surface-variant hover:text-light-primary' }}">
+                    class="font-label text-label-lg transition-colors duration-150 {{ $isActive ? 'bg-[#DCEEFF] text-[#142744] font-semibold px-3 py-1.5 rounded-sm' : 'text-light-on-surface-variant hover:bg-[#ECEEF0] px-3 py-1.5 rounded-sm' }}">
                     {{ $nav['label'] }}
                 </a>
             @endforeach
